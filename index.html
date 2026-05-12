@@ -169,7 +169,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 2rem;
-      margin-bottom: 0.4rem;
+      margin-bottom: 1.5rem;
     }
 
     .word-header-left {
@@ -195,18 +195,19 @@
     .level-info {
       color: var(--muted);
       font-size: 1rem;
-      margin-top: 0.15rem;
+      margin-top: 0.8rem;
       line-height: 1.5;
     }
 
-    .usage-note-box {
+    .usage-side {
       width: 360px;
       flex-shrink: 0;
+    }
 
+    .usage-note-box {
       background: #f4f8ff;
       border: 1px solid var(--border);
       border-radius: 18px;
-
       padding: 1rem 1.1rem;
     }
 
@@ -233,7 +234,7 @@
     }
 
     .sense:first-of-type {
-      padding-top: 0.2rem;
+      padding-top: 0;
     }
 
     .sense:last-child {
@@ -314,19 +315,21 @@
 
     /* ================= CONTEXTS ================= */
 
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-      color: var(--accent);
+    .context-block {
+      margin-top: 2rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
     }
 
-    .context-block {
-      margin-top: 1.5rem;
+    .contexts-heading {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
     }
 
     .context-item {
-      margin-bottom: 1rem;
+      margin-bottom: 1.5rem;
     }
 
     .context-name {
@@ -398,7 +401,18 @@
     /* ================= SIDEBAR ================= */
 
     .side-card {
-      padding: 1rem;
+      background: var(--card);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(18, 38, 63, 0.04);
+      overflow: hidden;
+    }
+
+    .side-header {
+      padding: 1rem 1rem 0.6rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent);
     }
 
     #search-results {
@@ -408,19 +422,14 @@
     }
 
     .result-item {
-      padding: 0.9rem;
-      border-radius: 14px;
+      padding: 0.9rem 1rem;
       cursor: pointer;
-      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
       transition: 0.2s;
     }
 
     .result-item:hover {
       background: #f5f9ff;
-    }
-
-    .result-item:last-child {
-      border-bottom: none;
     }
 
     .result-item .zh {
@@ -442,6 +451,7 @@
 
     .error {
       color: #d92d20;
+      padding: 1rem;
     }
 
     /* ================= MOBILE ================= */
@@ -450,16 +460,15 @@
 
       .word-header {
         flex-direction: column;
-        gap: 0.8rem;
+        gap: 1rem;
       }
 
-      .usage-note-box {
+      .usage-side {
         width: 100%;
-        order: 2;
       }
 
       .word-header-left {
-        order: 1;
+        width: 100%;
       }
     }
 
@@ -506,10 +515,6 @@
 
       .definition {
         font-size: 1.25rem;
-      }
-
-      .usage-note-box {
-        margin-top: 0.2rem;
       }
 
       #word-detail {
@@ -572,7 +577,15 @@
 
     <div class="side-column">
 
-      <ul id="search-results"></ul>
+      <div class="side-card">
+
+        <div class="side-header">
+          Related words
+        </div>
+
+        <ul id="search-results"></ul>
+
+      </div>
 
     </div>
 
@@ -729,8 +742,23 @@
       return parts.join(" · ");
     }
 
+    // FIXED:
+    // If pinyin_tw is selected but null/empty,
+    // fallback to normal pinyin.
+
     function getPronunciation(sense) {
-      return sense[pronSelect.value] || "";
+
+      const selected =
+        pronSelect.value;
+
+      if (
+        selected === "pinyin_tw" &&
+        !sense.pinyin_tw
+      ) {
+        return sense.pinyin || "";
+      }
+
+      return sense[selected] || "";
     }
 
     // ---------------- REGION TAGS ----------------
@@ -905,7 +933,11 @@
                 </li>
               `;
             }).join("")
-          : "<li>No related words</li>";
+          : `
+            <li class="result-item">
+              No related words
+            </li>
+          `;
 
       if (exact) {
         loadWord(exact.id);
@@ -1106,6 +1138,10 @@
 
         html += `
           <div class="context-block">
+
+            <div class="contexts-heading">
+              Typical contexts
+            </div>
         `;
 
         contexts.forEach((ctx, idx) => {
@@ -1219,7 +1255,7 @@
               >
 
                 <span>
-                  ${config.title}
+                  ${config.title} examples
                 </span>
 
               </button>
