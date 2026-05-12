@@ -72,6 +72,7 @@
 
         #search-box:focus {
             border-color: var(--accent);
+            background: #ffffff;
         }
 
         .toggles {
@@ -87,94 +88,186 @@
             flex-wrap: wrap;
         }
 
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: #94a3b8;
+            border-radius: 24px;
+            transition: .3s;
+            cursor: pointer;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: .3s;
+        }
+
+        input:checked+.slider {
+            background: var(--accent);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        select {
+            padding: 0.4rem 0.7rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .checkbox-group label {
+            margin-right: 0.7rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            accent-color: var(--accent);
+        }
+
         .card {
             background: var(--card);
             border-radius: 18px;
             border: 1px solid var(--border);
         }
 
-        /* ================= PROFILE LAYOUT ================= */
-
         #word-detail {
             padding: 1.5rem;
             display: none;
-
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            column-gap: 1.5rem;
         }
 
+        /* ================= NEW PROFILE LAYOUT ================= */
+
         .word-header-row {
-            grid-column: 1;
             display: flex;
+            align-items: baseline;
             flex-wrap: wrap;
             gap: 0.5rem 1rem;
             margin-bottom: 1.5rem;
         }
 
-        .word-body-row {
-            grid-column: 1;
-        }
-
-        .meta-column {
-            grid-column: 2;
-            grid-row: 1 / 3;
-            align-self: start;
-        }
-
-        /* ================= WORD STYLES ================= */
-
         .word-characters {
             font-size: 3.2rem;
             font-weight: 800;
+            line-height: 1.2;
             color: #0c1e3b;
         }
 
         .word-alt {
             font-size: 1rem;
             color: var(--muted);
+            font-weight: 500;
+            margin-left: 0.35rem;
+            white-space: nowrap;
         }
 
         .word-main-pinyin {
             font-size: 1.8rem;
             font-weight: 700;
             color: var(--accent);
+            margin-left: 0.25rem;
+            line-height: 1.2;
         }
 
-        /* ================= DEFINITIONS (NO BOX FEEL) ================= */
+        .word-body-row {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
 
         .senses-column {
+            flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .meta-column {
+            width: 320px;
+            flex-shrink: 0;
+        }
+
+        /* ---------- TRANSPARENT SENSE BOXES ---------- */
+
+        .sense-box {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.1rem;
+            transition: 0.15s;
+        }
+
+        .sense-box:hover {
+            border-color: #94a3b8;
+            background: #ffffff;
+        }
+
+        .sense-box-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
             gap: 1rem;
         }
 
-        .sense-box {
-            padding: 0;
-            border: none;
+        .sense-box-content {
+            flex: 1;
+            min-width: 0;
         }
 
-        .definition {
+        .sense-box .definition {
             font-size: 1.3rem;
-            line-height: 1.5;
+            line-height: 1.45;
             color: #102a43;
             font-weight: 500;
         }
 
-        .register {
-            margin-top: 0.3rem;
-            font-size: 0.88rem;
+        .sense-box .register {
+            margin-top: 0.4rem;
             color: var(--muted);
+            font-size: 0.88rem;
             font-style: italic;
+            font-weight: 500;
         }
 
-        /* ================= META ================= */
+        /* ---------- META COLUMN ---------- */
 
         .usage-note-box {
             background: #f1f5f9;
-            border: 1px solid var(--border);
+            border: 1px solid #cbd5e1;
             border-radius: 14px;
-            padding: 1rem;
+            padding: 1rem 1.1rem;
             margin-bottom: 0.8rem;
         }
 
@@ -183,60 +276,337 @@
             font-size: 0.8rem;
             font-weight: 800;
             text-transform: uppercase;
-            margin-bottom: 0.5rem;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.6rem;
         }
 
         .usage-note-text {
             font-size: 1rem;
+            line-height: 1.7;
             color: #1e293b;
-            line-height: 1.6;
+            font-weight: 400;
         }
 
         .level-info {
             font-size: 0.95rem;
             font-weight: 600;
             color: #334155;
+            line-height: 1.4;
+            margin-top: 0;
+        }
+
+        /* ================= REGIONS ================= */
+
+        .region-wrapper {
+            min-width: 110px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .region-title {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 600;
+        }
+
+        .region-tags {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .region-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 22px;
+            padding: 0 0.45rem;
+            border-radius: 999px;
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .r-red {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .r-blue {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .r-black {
+            background: #0f172a;
+            color: white;
+        }
+
+        .r-yellow {
+            background: #c88a04;
+            color: #0f172a;
+        }
+
+        /* ================= CONTEXTS ================= */
+
+        .context-block {
+            margin-top: 2rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .contexts-heading {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+        }
+
+        .context-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .context-name {
+            font-weight: 700;
+            margin-bottom: 0.45rem;
+            font-size: 1rem;
+            color: #1e293b;
+        }
+
+        /* ================= SENTENCES ================= */
+
+        .sentence-group {
+            margin-top: 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .sentence-toggle {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 0.95rem 1rem;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text);
+            font-size: 0.96rem;
+        }
+
+        .sentence-toggle:hover {
+            background: #f1f5f9;
+        }
+
+        .sentence-content {
+            display: none;
+            border-top: 1px solid var(--border);
+            padding: 1rem;
+            background: white;
+        }
+
+        .sentence-group.open .sentence-content {
+            display: block;
+        }
+
+        .sentence-item {
+            padding: 0.85rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .sentence-item:last-child {
+            border-bottom: none;
+        }
+
+        .sentence-zh {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .sentence-en {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .side-card {
+            background: var(--card);
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .side-header {
+            padding: 1rem 1rem 0.6rem;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        #search-results {
+            list-style: none;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 0.9rem 1rem;
+            cursor: pointer;
+            border-top: 1px solid var(--border);
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .result-item:hover {
+            background: #f1f5f9;
+        }
+
+        .result-item .zh {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .result-item .meta {
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem;
+            font-weight: 500;
+        }
+
+        .error {
+            color: #b91c1c;
+            padding: 1rem;
+            font-weight: 500;
         }
 
         /* ================= MOBILE ================= */
 
         @media (max-width: 900px) {
-            #word-detail {
-                grid-template-columns: 1fr;
+            .word-body-row {
+                flex-direction: column;
+                gap: 1rem;
             }
-
             .meta-column {
-                grid-column: 1;
-                grid-row: auto;
+                width: 100%;
+            }
+            .region-wrapper {
+                min-width: auto;
             }
         }
 
+        @media (max-width: 760px) {
+            body {
+                padding: 0.7rem;
+            }
+            .container {
+                flex-direction: column;
+            }
+            .side-column {
+                width: 100%;
+            }
+            .sense-box-top {
+                flex-direction: column;
+            }
+            .region-wrapper {
+                text-align: left;
+                margin-top: 0.6rem;
+            }
+            .region-tags {
+                justify-content: flex-start;
+            }
+            .word-characters {
+                font-size: 2.6rem;
+            }
+            .word-main-pinyin {
+                font-size: 1.4rem;
+                margin-left: 0;
+            }
+            .word-alt {
+                display: inline;
+                margin-left: 0.3rem;
+                margin-top: 0;
+            }
+            .sense-box .definition {
+                font-size: 1.1rem;
+            }
+            #word-detail {
+                padding: 1rem;
+            }
+            .meta-column {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <div class="main-column">
+        <div class="main-column">
 
-        <header>
-            <input type="text" id="search-box" placeholder="Search Chinese word..." />
-        </header>
+            <header>
+                <input type="text" id="search-box" placeholder="Search Chinese word..." autocomplete="off" />
+            </header>
 
-        <div id="word-detail" class="card"></div>
+            <div class="toggles">
+                <div class="toggle-group">
+                    <span>简</span>
+                    <label class="switch">
+                        <input type="checkbox" id="scriptSwitch">
+                        <span class="slider"></span>
+                    </label>
+                    <span>繁</span>
+                </div>
 
-    </div>
+                <div class="toggle-group">
+                    <label>Pron:</label>
+                    <select id="pronSelect">
+                        <option value="pinyin">Pinyin</option>
+                        <option value="pinyin_tw">Pinyin TW</option>
+                        <option value="zhuyin">Zhuyin</option>
+                    </select>
+                </div>
 
-    <div class="side-column">
-        <div class="card">
-            <div style="padding:1rem;font-weight:800;color:var(--accent);">Related words</div>
-            <ul id="search-results"></ul>
+                <div class="toggle-group checkbox-group">
+                    <label><input type="checkbox" id="showHSK" checked> HSK</label>
+                    <label><input type="checkbox" id="showNewHSK"> New HSK</label>
+                    <label><input type="checkbox" id="showTOCFL"> TOCFL</label>
+                </div>
+            </div>
+
+            <div id="word-detail" class="card"></div>
+
         </div>
+
+        <div class="side-column">
+            <div class="side-card">
+                <div class="side-header">Related words</div>
+                <ul id="search-results"></ul>
+            </div>
+        </div>
+
     </div>
-
-</div>
-
 
     <script>
         const API_BASE = "";
