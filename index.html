@@ -1,1 +1,227 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chinese Dictionary</title>
+  <style>
+    :root {
+      --bg: #f5f0eb;
+      --card: #ffffff;
+      --text: #2d2a26;
+      --accent: #c44536;
+      --border: #ddd6cf;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    h1 {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    #search-box {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      font-size: 1.2rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 0.5rem;
+    }
+    #search-box:focus { border-color: var(--accent); }
+    #search-results {
+      list-style: none;
+      margin: 1rem 0;
+    }
+    .result-item {
+      background: var(--card);
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .result-item:hover { background: #f9f5f0; }
+    .result-item .zh { font-size: 1.3rem; font-weight: bold; }
+    .result-item .meta { font-size: 0.85rem; color: #666; margin-top: 0.2rem; }
+    #word-detail {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .sense {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .sense:last-child { border-bottom: none; }
+    .sense .pinyin { color: var(--accent); font-weight: 500; }
+    .sense .def { margin-top: 0.2rem; }
+    .context { margin-top: 1.2rem; }
+    .context h3 { font-size: 1rem; color: #8b5e3c; }
+    .examples { margin-top: 0.5rem; padding-left: 1.2rem; }
+    .examples li { margin-bottom: 0.25rem; }
+    .relation { display: inline-block; background: #e8e0d5; padding: 0.2rem 0.6rem; border-radius: 16px; margin: 0.2rem; font-size: 0.9rem; cursor: pointer; }
+    .relation:hover { background: #d4c9b8; }
+    .loading { text-align: center; color: #888; padding: 2rem; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📖 中文字典</h1>
+      <input type="text" id="search-box" placeholder="Search Chinese word... (simplified or traditional)" autocomplete="off">
+    </header>
+    <ul id="search-results"></ul>
+    <div id="word-detail" style="display:none;"></div>
+  </div>
+
+  <script>
+    // ----- CONFIG -----
+    const API_BASE = "https://your-api.up.railway.app";  // replace with your Railway URL
+
+    // ----- Elements -----
+    const searchBox = document.getElementById("search-box");
+    const searchResults = document.getElementById("search-results");
+    const wordDetail = document.getElementById("word-detail");
+
+    let debounceTimer;
+
+    // ----- Search on input -----
+    searchBox.addEventListener("input", (e) => {
+      clearTimeout(debounceTimer);
+      const query = e.target.value.trim();
+      if (query.length < 1) {
+        searchResults.innerHTML = "";
+        return;
+      }
+      debounceTimer = setTimeout(() => doSearch(query), 200);
+    });
+
+    async function doSearch(q) {
+      try {
+        const resp = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(q)}`);
+        if (!resp.ok) throw new Error("Search failed");
+        const data = await resp.json();
+        renderSearchResults(data);
+      } catch (err) {
+        searchResults.innerHTML = `<li class="error">Search error. Check API connection.</li>`;
+        console.error(err);
+      }
+    }
+
+    function renderSearchResults(items) {
+      if (!items.length) {
+        searchResults.innerHTML = "<li>No results found.</li>";
+        return;
+      }
+      searchResults.innerHTML = items.map(item => `
+        <li class="result-item" onclick="loadWord(${item.id})">
+          <div class="zh">${item.simplified} ${item.traditional && item.traditional !== item.simplified ? `(${item.traditional})` : ''}</div>
+          <div class="meta">HSK ${item.hsk >= 1 ? item.hsk : '?'} · Freq ${item.freq}</div>
+        </li>
+      `).join("");
+    }
+
+    // ----- Load full word detail -----
+    async function loadWord(id) {
+      wordDetail.innerHTML = `<div class="loading">Loading...</div>`;
+      wordDetail.style.display = "block";
+      try {
+        const resp = await fetch(`${API_BASE}/api/word/${id}`);
+        if (!resp.ok) throw new Error("Word not found");
+        const word = await resp.json();
+        renderWordDetail(word);
+      } catch (err) {
+        wordDetail.innerHTML = `<div class="error">Could not load word details.</div>`;
+        console.error(err);
+      }
+    }
+
+    function renderWordDetail(word) {
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <h2 style="margin-bottom:0.5rem;">${word.simplified} ${word.traditional && word.traditional !== word.simplified ? `<span style="font-size:1rem; color:#666;">(${word.traditional})</span>` : ''}</h2>
+          <span style="font-size:0.8rem; color:#888;">HSK ${word.hsk >= 1 ? word.hsk : 'N/A'} · Freq ${word.freq}</span>
+        </div>
+        <div style="margin-bottom:1rem; color:#555;">${word.usage_note || ''}</div>
+      `;
+
+      // Senses
+      if (word.senses && word.senses.length) {
+        html += '<div><h3>Senses</h3>';
+        word.senses.forEach(s => {
+          html += `
+            <div class="sense">
+              <div class="pinyin">${s.pinyin || ''} ${s.zhuyin ? '(' + s.zhuyin + ')' : ''}</div>
+              <div class="def">${s.definition}</div>
+              ${s.register && s.register !== 'neutral' ? `<small>${s.register}</small>` : ''}
+            </div>
+          `;
+        });
+        html += '</div>';
+      }
+
+      // Contexts (with matching sentences)
+      if (word.contexts && word.contexts.length) {
+        html += '<div class="context"><h3>Contexts</h3>';
+        word.contexts.forEach((ctx, idx) => {
+          html += `<div style="margin-top:0.5rem;"><strong>${ctx.context_title}</strong>: ${ctx.context_description || ''}</div>`;
+          if (word.sentences) {
+            const ctx_sentences = word.sentences.filter(s => s.contexts_index === idx);
+            if (ctx_sentences.length) {
+              html += '<ul class="examples">';
+              ctx_sentences.forEach(s => {
+                html += `<li>${s.simp} / ${s.trad}<br><small>${s.translation}</small></li>`;
+              });
+              html += '</ul>';
+            }
+          }
+        });
+        html += '</div>';
+      }
+
+      // Related words
+      if (word.relations && word.relations.length) {
+        html += '<div style="margin-top:1rem;"><strong>Related:</strong> ';
+        word.relations.forEach(r => {
+          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${r.simplified}${r.traditional ? '·'+r.traditional : ''}</span> `;
+        });
+        html += '</div>';
+      }
+      if (word.relations_d && word.relations_d.length) {
+        html += '<div style="margin-top:0.5rem;"><strong>See also:</strong> ';
+        word.relations_d.forEach(r => {
+          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${r.simplified}${r.traditional ? '·'+r.traditional : ''}</span> `;
+        });
+        html += '</div>';
+      }
+
+      wordDetail.innerHTML = html;
+    }
+
+    // Allow direct loading by URL hash (e.g., #id=205)
+    window.addEventListener('load', () => {
+      if (window.location.hash.startsWith('#id=')) {
+        const id = parseInt(window.location.hash.split('=')[1]);
+        if (id) loadWord(id);
+      }
+    });
+  </script>
+</body>
+</html>
