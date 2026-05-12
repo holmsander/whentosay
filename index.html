@@ -11,7 +11,6 @@
             --card: #ffffff;
             --text: #1a1a1a;
             --accent: #1d4ed8;
-            --accent-soft: #eff6ff;
             --border: #cbd5e1;
             --muted: #475569;
         }
@@ -220,10 +219,10 @@
             flex-shrink: 0;
         }
 
-        /* ---------- SENSE BOXES ---------- */
+        /* ---------- TRANSPARENT SENSE BOXES ---------- */
 
         .sense-box {
-            background: #ffffff;
+            background: transparent;
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 1rem 1.1rem;
@@ -232,7 +231,7 @@
 
         .sense-box:hover {
             border-color: #94a3b8;
-            background: #fafcff;
+            background: #ffffff;
         }
 
         .sense-box-top {
@@ -245,14 +244,6 @@
         .sense-box-content {
             flex: 1;
             min-width: 0;
-        }
-
-        .sense-box .pinyin {
-            color: var(--accent);
-            font-weight: 700;
-            font-size: 1.5rem;
-            margin-bottom: 0.3rem;
-            line-height: 1.2;
         }
 
         .sense-box .definition {
@@ -272,20 +263,12 @@
 
         /* ---------- META COLUMN ---------- */
 
-        .level-info {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #334155;
-            margin-bottom: 0.8rem;
-            line-height: 1.4;
-        }
-
         .usage-note-box {
             background: #f1f5f9;
             border: 1px solid #cbd5e1;
             border-radius: 14px;
             padding: 1rem 1.1rem;
-            margin-bottom: 0;
+            margin-bottom: 0.8rem;
         }
 
         .usage-note-title {
@@ -302,6 +285,14 @@
             line-height: 1.7;
             color: #1e293b;
             font-weight: 400;
+        }
+
+        .level-info {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #334155;
+            line-height: 1.4;
+            margin-top: 0;
         }
 
         /* ================= REGIONS ================= */
@@ -515,11 +506,9 @@
                 flex-direction: column;
                 gap: 1rem;
             }
-
             .meta-column {
                 width: 100%;
             }
-
             .region-wrapper {
                 min-width: auto;
             }
@@ -529,55 +518,40 @@
             body {
                 padding: 0.7rem;
             }
-
             .container {
                 flex-direction: column;
             }
-
             .side-column {
                 width: 100%;
             }
-
             .sense-box-top {
                 flex-direction: column;
             }
-
             .region-wrapper {
                 text-align: left;
                 margin-top: 0.6rem;
             }
-
             .region-tags {
                 justify-content: flex-start;
             }
-
             .word-characters {
                 font-size: 2.6rem;
             }
-
             .word-main-pinyin {
                 font-size: 1.4rem;
                 margin-left: 0;
             }
-
             .word-alt {
                 display: inline;
                 margin-left: 0.3rem;
                 margin-top: 0;
             }
-
-            .sense-box .pinyin {
-                font-size: 1.2rem;
-            }
-
             .sense-box .definition {
                 font-size: 1.1rem;
             }
-
             #word-detail {
                 padding: 1rem;
             }
-
             .meta-column {
                 width: 100%;
             }
@@ -844,7 +818,7 @@
             } catch (e) {}
         }
 
-        // ---------------- WORD RENDER (RESTRUCTURED) ----------------
+        // ---------------- WORD RENDER (UPDATED ORDER: usage note first, then level) ----------------
 
         function renderWordProfile(word) {
             const primary = getDisplayText(word);
@@ -853,7 +827,6 @@
             const senses = ensureArray(word.senses);
             const mainPinyin = senses.length ? getPronunciation(senses[0]) : '';
 
-            // Build header row (characters + pinyin)
             let html = `
                 <div class="word-header-row">
                     <div class="word-characters">
@@ -864,10 +837,9 @@
                 </div>
             `;
 
-            // Body row: senses on left, meta on right
             html += `<div class="word-body-row">`;
 
-            // Senses column
+            // Senses (transparent boxes)
             html += `<div class="senses-column">`;
             senses.forEach(sense => {
                 html += `
@@ -884,12 +856,9 @@
             });
             html += `</div>`;
 
-            // Meta column (level above usage note)
+            // Meta column: usage note first, then level info below
             html += `<div class="meta-column">`;
-            if (level || word.usage_note) {
-                if (level) {
-                    html += `<div class="level-info">${level}</div>`;
-                }
+            if (word.usage_note || level) {
                 if (word.usage_note) {
                     html += `
                         <div class="usage-note-box">
@@ -898,12 +867,14 @@
                         </div>
                     `;
                 }
+                if (level) {
+                    html += `<div class="level-info">${level}</div>`;
+                }
             }
             html += `</div>`; // close meta-column
 
             html += `</div>`; // close word-body-row
 
-            // Contexts
             const contexts = ensureArray(word.contexts);
             if (contexts.length) {
                 html += `
@@ -1000,9 +971,6 @@
                 }
             }
         });
-
-        // Additional safety: prevent crashes from toggling when no search is active
-        // Already handled by checking query before doSearch.
     </script>
 
 </body>
