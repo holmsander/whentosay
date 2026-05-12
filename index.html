@@ -784,7 +784,6 @@
       if (!q) {
         searchResults.innerHTML = "";
         wordDetail.style.display = "none";
-        usageNoteCard.style.display = "none";
         return;
       }
 
@@ -928,19 +927,6 @@
         getTraditionalVariantText(word);
 
       const level = getLevelDisplay(word);
-
-      // Usage note moved to sidebar
-      if (word.usage_note) {
-
-        usageNoteCard.style.display = "block";
-
-        usageNoteContent.innerHTML =
-          word.usage_note;
-
-      } else {
-
-        usageNoteCard.style.display = "none";
-      }
 
       let html = `
         <div class="word-header">
