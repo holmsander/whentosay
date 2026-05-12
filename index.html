@@ -43,7 +43,7 @@
     }
 
     .side-column {
-      width: 300px;
+      width: 320px;
       flex-shrink: 0;
     }
 
@@ -61,9 +61,9 @@
     #search-box {
       width: 100%;
       padding: 0.95rem 1rem;
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       border: 2px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       outline: none;
       background: white;
       transition: 0.2s;
@@ -82,7 +82,7 @@
       margin: 1rem 0;
       background: var(--card);
       padding: 1rem;
-      border-radius: 16px;
+      border-radius: 18px;
       border: 1px solid var(--border);
       flex-wrap: wrap;
     }
@@ -136,7 +136,7 @@
     }
 
     select {
-      padding: 0.45rem 0.7rem;
+      padding: 0.4rem 0.7rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: white;
@@ -152,22 +152,24 @@
 
     .card {
       background: var(--card);
-      border-radius: 22px;
+      border-radius: 24px;
       border: 1px solid var(--border);
-      box-shadow: 0 4px 16px rgba(18, 38, 63, 0.04);
+      box-shadow: 0 6px 20px rgba(18, 38, 63, 0.04);
     }
 
     #word-detail {
-      padding: 1.8rem;
+      padding: 1.5rem;
       display: none;
     }
+
+    /* ================= HEADER ================= */
 
     .word-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 2rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.4rem;
     }
 
     .word-header-left {
@@ -176,59 +178,62 @@
     }
 
     .word-main {
-      font-size: 3rem;
-      font-weight: 700;
-      line-height: 1.05;
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 0.7rem;
-      color: #102a43;
+      font-size: 4.4rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #0f2f4a;
+      margin-bottom: 0.45rem;
     }
 
     .word-alt {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       color: var(--muted);
       font-weight: 500;
+      margin-left: 0.35rem;
     }
 
-    .usage-side {
-      width: 330px;
-      flex-shrink: 0;
+    .level-info {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 0.15rem;
+      line-height: 1.5;
     }
 
     .usage-note-box {
+      width: 360px;
+      flex-shrink: 0;
+
       background: #f4f8ff;
       border: 1px solid var(--border);
       border-radius: 18px;
+
       padding: 1rem 1.1rem;
     }
 
     .usage-note-title {
-      color: #0061ff;
+      color: var(--accent);
       font-size: 0.82rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.55rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.6rem;
     }
 
     .usage-note-text {
       font-size: 1rem;
-      line-height: 1.7;
-      color: #243b53;
+      line-height: 1.75;
+      color: #334155;
     }
 
-    .level-info {
-      margin-top: 0.75rem;
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.5;
-    }
+    /* ================= SENSES ================= */
 
     .sense {
       border-bottom: 1px solid var(--border);
-      padding: 1rem 0 1.2rem 0;
+      padding: 1rem 0;
+    }
+
+    .sense:first-of-type {
+      padding-top: 0.2rem;
     }
 
     .sense:last-child {
@@ -242,40 +247,38 @@
       gap: 1rem;
     }
 
-    .sense-content {
-      flex: 1;
-    }
-
     .pinyin {
       color: var(--accent);
       font-weight: 700;
-      font-size: 1.5rem;
-      margin-bottom: 0.55rem;
-      line-height: 1.2;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.1;
     }
 
     .definition {
-      line-height: 1.7;
-      font-size: 1.35rem;
+      font-size: 1.9rem;
+      line-height: 1.45;
       color: #102a43;
     }
 
     .register {
-      margin-top: 0.6rem;
+      margin-top: 0.5rem;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-style: italic;
     }
 
+    /* ================= REGIONS ================= */
+
     .region-wrapper {
-      min-width: 120px;
+      min-width: 130px;
       text-align: right;
     }
 
     .region-title {
       font-size: 0.72rem;
       color: var(--muted);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.4rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -309,29 +312,33 @@
       color: #222;
     }
 
+    /* ================= CONTEXTS ================= */
+
     .section-title {
-      font-size: 1.45rem;
+      font-size: 1rem;
       font-weight: 700;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
       color: var(--accent);
     }
 
     .context-block {
-      margin-top: 1.7rem;
+      margin-top: 1.5rem;
     }
 
     .context-item {
-      margin-bottom: 1.3rem;
+      margin-bottom: 1rem;
     }
 
     .context-name {
       font-weight: 700;
       margin-bottom: 0.45rem;
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
 
+    /* ================= SENTENCES ================= */
+
     .sentence-group {
-      margin-top: 0.8rem;
+      margin-top: 0.7rem;
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
@@ -349,7 +356,7 @@
       justify-content: space-between;
       align-items: center;
       color: var(--text);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
 
     .sentence-toggle:hover {
@@ -377,30 +384,32 @@
     }
 
     .sentence-zh {
-      font-size: 1.08rem;
-      margin-bottom: 0.35rem;
-      line-height: 1.6;
+      font-size: 1.12rem;
+      margin-bottom: 0.3rem;
+      line-height: 1.5;
     }
 
     .sentence-en {
       color: var(--muted);
-      font-size: 0.94rem;
-      line-height: 1.5;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    /* ================= SIDEBAR ================= */
+
+    .side-card {
+      padding: 1rem;
     }
 
     #search-results {
-      background: var(--card);
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 16px rgba(18, 38, 63, 0.04);
       list-style: none;
-      overflow: hidden;
-      max-height: 78vh;
+      max-height: 70vh;
       overflow-y: auto;
     }
 
     .result-item {
-      padding: 0.9rem 1rem;
+      padding: 0.9rem;
+      border-radius: 14px;
       cursor: pointer;
       border-bottom: 1px solid var(--border);
       transition: 0.2s;
@@ -415,7 +424,7 @@
     }
 
     .result-item .zh {
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       font-weight: 700;
     }
 
@@ -435,7 +444,30 @@
       color: #d92d20;
     }
 
+    /* ================= MOBILE ================= */
+
     @media (max-width: 900px) {
+
+      .word-header {
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      .usage-note-box {
+        width: 100%;
+        order: 2;
+      }
+
+      .word-header-left {
+        order: 1;
+      }
+    }
+
+    @media (max-width: 760px) {
+
+      body {
+        padding: 0.7rem;
+      }
 
       .container {
         flex-direction: column;
@@ -445,24 +477,43 @@
         width: 100%;
       }
 
-      .word-header {
-        flex-direction: column;
-      }
-
-      .usage-side {
-        width: 100%;
-      }
-
       .sense-top {
         flex-direction: column;
       }
 
       .region-wrapper {
         text-align: left;
+        margin-top: 0.8rem;
       }
 
       .region-tags {
         justify-content: flex-start;
+      }
+
+      .word-main {
+        font-size: 3.2rem;
+      }
+
+      .word-alt {
+        display: block;
+        margin-left: 0;
+        margin-top: 0.35rem;
+      }
+
+      .pinyin {
+        font-size: 1.5rem;
+      }
+
+      .definition {
+        font-size: 1.25rem;
+      }
+
+      .usage-note-box {
+        margin-top: 0.2rem;
+      }
+
+      #word-detail {
+        padding: 1.1rem;
       }
     }
   </style>
@@ -1055,10 +1106,6 @@
 
         html += `
           <div class="context-block">
-
-            <div class="section-title">
-              When to use it?
-            </div>
         `;
 
         contexts.forEach((ctx, idx) => {
@@ -1173,10 +1220,6 @@
 
                 <span>
                   ${config.title}
-                </span>
-
-                <span>
-                  (${arr.length})
                 </span>
 
               </button>
