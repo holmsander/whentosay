@@ -43,11 +43,8 @@
     }
 
     .side-column {
-      width: 320px;
+      width: 300px;
       flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
     }
 
     header {
@@ -63,8 +60,8 @@
 
     #search-box {
       width: 100%;
-      padding: 0.9rem 1rem;
-      font-size: 1.1rem;
+      padding: 0.95rem 1rem;
+      font-size: 1.08rem;
       border: 2px solid var(--border);
       border-radius: 14px;
       outline: none;
@@ -139,7 +136,7 @@
     }
 
     select {
-      padding: 0.4rem 0.7rem;
+      padding: 0.45rem 0.7rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: white;
@@ -155,45 +152,83 @@
 
     .card {
       background: var(--card);
-      border-radius: 18px;
+      border-radius: 22px;
       border: 1px solid var(--border);
       box-shadow: 0 4px 16px rgba(18, 38, 63, 0.04);
     }
 
     #word-detail {
-      padding: 1.5rem;
+      padding: 1.8rem;
       display: none;
     }
 
     .word-header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 2rem;
       margin-bottom: 1rem;
     }
 
+    .word-header-left {
+      flex: 1;
+      min-width: 0;
+    }
+
     .word-main {
-      font-size: 2rem;
+      font-size: 3rem;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.05;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      color: #102a43;
     }
 
     .word-alt {
+      font-size: 1.25rem;
       color: var(--muted);
       font-weight: 500;
-      font-size: 1.2rem;
+    }
+
+    .usage-side {
+      width: 330px;
+      flex-shrink: 0;
+    }
+
+    .usage-note-box {
+      background: #f4f8ff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem 1.1rem;
+    }
+
+    .usage-note-title {
+      color: #0061ff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.55rem;
+    }
+
+    .usage-note-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #243b53;
     }
 
     .level-info {
+      margin-top: 0.75rem;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 1rem;
+      line-height: 1.5;
     }
 
     .sense {
       border-bottom: 1px solid var(--border);
-      padding: 1rem 0;
+      padding: 1rem 0 1.2rem 0;
     }
 
     .sense:last-child {
@@ -207,20 +242,28 @@
       gap: 1rem;
     }
 
+    .sense-content {
+      flex: 1;
+    }
+
     .pinyin {
       color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 0.35rem;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: 0.55rem;
+      line-height: 1.2;
     }
 
     .definition {
-      line-height: 1.6;
+      line-height: 1.7;
+      font-size: 1.35rem;
+      color: #102a43;
     }
 
     .register {
-      margin-top: 0.4rem;
+      margin-top: 0.6rem;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-style: italic;
     }
 
@@ -260,35 +303,37 @@
     .r-red { background: #e5484d; }
     .r-blue { background: #3578e5; }
     .r-black { background: #222; }
+
     .r-yellow {
       background: #f0c419;
       color: #222;
     }
 
     .section-title {
-      font-size: 1rem;
+      font-size: 1.45rem;
       font-weight: 700;
-      margin-bottom: 0.75rem;
+      margin-bottom: 1rem;
       color: var(--accent);
     }
 
     .context-block {
-      margin-top: 1.5rem;
+      margin-top: 1.7rem;
     }
 
     .context-item {
-      margin-bottom: 1rem;
+      margin-bottom: 1.3rem;
     }
 
     .context-name {
-      font-weight: 600;
-      margin-bottom: 0.4rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      font-size: 1.05rem;
     }
 
     .sentence-group {
-      margin-top: 0.7rem;
+      margin-top: 0.8rem;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       background: #f8fbff;
     }
@@ -297,13 +342,14 @@
       width: 100%;
       border: none;
       background: transparent;
-      padding: 0.85rem 1rem;
+      padding: 0.95rem 1rem;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
       color: var(--text);
+      font-size: 0.98rem;
     }
 
     .sentence-toggle:hover {
@@ -322,7 +368,7 @@
     }
 
     .sentence-item {
-      padding: 0.7rem 0;
+      padding: 0.85rem 0;
       border-bottom: 1px solid #edf1f7;
     }
 
@@ -331,59 +377,30 @@
     }
 
     .sentence-zh {
-      font-size: 1.05rem;
-      margin-bottom: 0.25rem;
+      font-size: 1.08rem;
+      margin-bottom: 0.35rem;
+      line-height: 1.6;
     }
 
     .sentence-en {
       color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .relation-section {
-      margin-top: 1.5rem;
-    }
-
-    .relation-tags {
-      margin-top: 0.5rem;
-    }
-
-    .relation {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 0.35rem 0.8rem;
-      border-radius: 999px;
-      margin: 0.2rem;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: 0.2s;
-      font-weight: 500;
-    }
-
-    .relation:hover {
-      background: #c7dbff;
-    }
-
-    .side-card {
-      padding: 1rem;
-    }
-
-    .usage-note {
-      line-height: 1.6;
-      color: #334155;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      line-height: 1.5;
     }
 
     #search-results {
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(18, 38, 63, 0.04);
       list-style: none;
-      max-height: 70vh;
+      overflow: hidden;
+      max-height: 78vh;
       overflow-y: auto;
     }
 
     .result-item {
-      padding: 0.85rem;
-      border-radius: 12px;
+      padding: 0.9rem 1rem;
       cursor: pointer;
       border-bottom: 1px solid var(--border);
       transition: 0.2s;
@@ -398,14 +415,14 @@
     }
 
     .result-item .zh {
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 700;
     }
 
     .result-item .meta {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-top: 0.15rem;
+      margin-top: 0.2rem;
     }
 
     .loading {
@@ -418,44 +435,21 @@
       color: #d92d20;
     }
 
-    .word-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-}
+    @media (max-width: 900px) {
 
-.usage-note-box {
-  max-width: 320px;
-  background: #f4f8ff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 0.9rem 1rem;
-}
-
-.usage-note-title {
-  color: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.45rem;
-}
-
-.usage-note-text {
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: #334155;
-  }
-
-    @media (max-width: 760px) {
       .container {
         flex-direction: column;
       }
 
       .side-column {
+        width: 100%;
+      }
+
+      .word-header {
+        flex-direction: column;
+      }
+
+      .usage-side {
         width: 100%;
       }
 
@@ -528,16 +522,14 @@
 
     <div class="side-column">
 
-      <div class="card side-card">
-        <div class="section-title">Related words</div>
-        <ul id="search-results"></ul>
-      </div>
+      <ul id="search-results"></ul>
 
     </div>
 
   </div>
 
   <script>
+
     const API_BASE = "";
 
     const searchBox = document.getElementById("search-box");
@@ -551,13 +543,12 @@
     const showNewHSK = document.getElementById("showNewHSK");
     const showTOCFL = document.getElementById("showTOCFL");
 
-    const usageNoteCard = document.getElementById("usage-note-card");
-    const usageNoteContent = document.getElementById("usage-note-content");
-
     // ---------------- PREFS ----------------
 
     function loadPrefs() {
-      scriptSwitch.checked = localStorage.getItem("scriptPref") === "traditional";
+
+      scriptSwitch.checked =
+        localStorage.getItem("scriptPref") === "traditional";
 
       pronSelect.value =
         localStorage.getItem("pronPref") || "pinyin";
@@ -573,6 +564,7 @@
     }
 
     function savePrefs() {
+
       localStorage.setItem(
         "scriptPref",
         scriptSwitch.checked ? "traditional" : "simplified"
@@ -601,7 +593,9 @@
 
     [scriptSwitch, pronSelect, showHSK, showNewHSK, showTOCFL]
       .forEach(el => {
+
         el.addEventListener("change", () => {
+
           savePrefs();
 
           if (searchBox.value.trim()) {
@@ -615,13 +609,16 @@
     // ---------------- HELPERS ----------------
 
     function ensureArray(thing) {
+
       if (!thing) return [];
 
       if (Array.isArray(thing)) return thing;
 
       if (typeof thing === "string") {
+
         try {
           return JSON.parse(thing);
+
         } catch(e) {
           return [];
         }
@@ -631,12 +628,14 @@
     }
 
     function getScriptPref() {
+
       return scriptSwitch.checked
         ? "traditional"
         : "simplified";
     }
 
     function getDisplayText(word) {
+
       return (
         getScriptPref() === "traditional" &&
         word.traditional
@@ -645,28 +644,24 @@
         : word.simplified || "";
     }
 
-    // NEW:
-    // Show alternative traditional forms from traditional_map
     function getTraditionalVariantText(word) {
 
-      // Only render in traditional mode
       if (getScriptPref() !== "traditional") {
         return "";
       }
 
-      // Backend field is trad_map
-      const tradMap = ensureArray(word.trad_map);
+      const tradMap =
+        ensureArray(word.trad_map);
 
-      // null or empty
       if (!tradMap.length) {
         return "";
       }
 
-      // Render ALL chars inside parenthesis
       return `(${tradMap.join("/")})`;
     }
 
     function getLevelDisplay(word) {
+
       const parts = [];
 
       if (showHSK.checked && word.hsk > -1) {
@@ -691,6 +686,7 @@
     // ---------------- REGION TAGS ----------------
 
     const REGION_MAP = {
+
       Mainland_China: {
         short: "Ch",
         class: "r-red"
@@ -729,7 +725,8 @@
 
     function renderRegions(sense) {
 
-      const regions = ensureArray(sense.regions);
+      const regions =
+        ensureArray(sense.regions);
 
       if (!regions.length) {
         return "";
@@ -782,8 +779,10 @@
       const q = searchBox.value.trim();
 
       if (!q) {
+
         searchResults.innerHTML = "";
         wordDetail.style.display = "none";
+
         return;
       }
 
@@ -842,6 +841,7 @@
                   class="result-item"
                   onclick="loadWord(${item.id})"
                 >
+
                   <div class="zh">
                     ${primary}
                   </div>
@@ -851,6 +851,7 @@
                       ? `<div class="meta">${level}</div>`
                       : ""
                   }
+
                 </li>
               `;
             }).join("")
@@ -858,6 +859,7 @@
 
       if (exact) {
         loadWord(exact.id);
+
       } else {
         wordDetail.style.display = "none";
       }
@@ -890,6 +892,8 @@
 
       } catch (err) {
 
+        console.error(err);
+
         wordDetail.innerHTML = `
           <div class="error">
             Could not load word details
@@ -921,12 +925,14 @@
 
     function renderWordProfile(word) {
 
-      const primary = getDisplayText(word);
+      const primary =
+        getDisplayText(word);
 
       const traditionalVariants =
         getTraditionalVariantText(word);
 
-      const level = getLevelDisplay(word);
+      const level =
+        getLevelDisplay(word);
 
       let html = `
         <div class="word-header">
@@ -949,30 +955,40 @@
 
             </div>
 
-            ${
-              level
-                ? `
-                  <div class="level-info">
-                    ${level}
-                  </div>
-                `
-                : ""
-            }
-
           </div>
 
           ${
-            word.usage_note
+            word.usage_note || level
               ? `
-                <div class="usage-note-box">
+                <div class="usage-side">
 
-                  <div class="usage-note-title">
-                    Usage note
-                  </div>
+                  ${
+                    word.usage_note
+                      ? `
+                        <div class="usage-note-box">
 
-                  <div class="usage-note-text">
-                    ${word.usage_note}
-                  </div>
+                          <div class="usage-note-title">
+                            Usage note
+                          </div>
+
+                          <div class="usage-note-text">
+                            ${word.usage_note}
+                          </div>
+
+                        </div>
+                      `
+                      : ""
+                  }
+
+                  ${
+                    level
+                      ? `
+                        <div class="level-info">
+                          ${level}
+                        </div>
+                      `
+                      : ""
+                  }
 
                 </div>
               `
@@ -984,7 +1000,8 @@
 
       // ---------------- SENSES ----------------
 
-      const senses = ensureArray(word.senses);
+      const senses =
+        ensureArray(word.senses);
 
       senses.forEach(sense => {
 
@@ -993,7 +1010,7 @@
 
             <div class="sense-top">
 
-              <div>
+              <div class="sense-content">
 
                 ${
                   getPronunciation(sense)
@@ -1032,7 +1049,8 @@
 
       // ---------------- CONTEXTS ----------------
 
-      const contexts = ensureArray(word.contexts);
+      const contexts =
+        ensureArray(word.contexts);
 
       if (contexts.length) {
 
@@ -1066,74 +1084,6 @@
         html += `</div>`;
       }
 
-      // ---------------- RELATIONS ----------------
-
-      const relations =
-        ensureArray(word.relations);
-
-      if (relations.length) {
-
-        html += `
-          <div class="relation-section">
-
-            <div class="section-title">
-              Related
-            </div>
-
-            <div class="relation-tags">
-        `;
-
-        relations.forEach(r => {
-
-          html += `
-            <span
-              class="relation"
-              onclick="loadWord(${r.id})"
-            >
-              ${getDisplayText(r)}
-            </span>
-          `;
-        });
-
-        html += `
-            </div>
-          </div>
-        `;
-      }
-
-      const relationsD =
-        ensureArray(word.relations_d);
-
-      if (relationsD.length) {
-
-        html += `
-          <div class="relation-section">
-
-            <div class="section-title">
-              See also
-            </div>
-
-            <div class="relation-tags">
-        `;
-
-        relationsD.forEach(r => {
-
-          html += `
-            <span
-              class="relation"
-              onclick="loadWord(${r.id})"
-            >
-              ${getDisplayText(r)}
-            </span>
-          `;
-        });
-
-        html += `
-            </div>
-          </div>
-        `;
-      }
-
       wordDetail.innerHTML = html;
     }
 
@@ -1145,7 +1095,8 @@
 
       sentences.forEach(sentence => {
 
-        const idx = sentence.contexts_index;
+        const idx =
+          sentence.contexts_index;
 
         if (!groupedByContext[idx]) {
           groupedByContext[idx] = [];
@@ -1176,12 +1127,15 @@
             Number(sentence.complexity);
 
           if (complexity === 1) {
+
             levels.beginner.push(sentence);
 
           } else if (complexity === 2) {
+
             levels.intermediate.push(sentence);
 
           } else if (complexity === 3) {
+
             levels.advanced.push(sentence);
           }
         });
@@ -1205,7 +1159,8 @@
 
         levelConfigs.forEach(config => {
 
-          const arr = levels[config.key];
+          const arr =
+            levels[config.key];
 
           if (!arr.length) return;
 
@@ -1216,6 +1171,7 @@
                 class="sentence-toggle"
                 onclick="toggleSentenceGroup(this)"
               >
+
                 <span>
                   ${config.title}
                 </span>
@@ -1223,6 +1179,7 @@
                 <span>
                   (${arr.length})
                 </span>
+
               </button>
 
               <div class="sentence-content">
@@ -1283,6 +1240,7 @@
         }
       }
     });
+
   </script>
 
 </body>
