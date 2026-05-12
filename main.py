@@ -2,27 +2,20 @@ import os
 import asyncpg
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Optional
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 app = FastAPI()
 
-# CORS – allow your GitHub Pages domain (replace with your actual domain)
+# Allow same-origin requests from the served frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://github.com/holmsander/whentosay"],
+    allow_origins=["*"],  # safe because frontend is same origin
     allow_methods=["GET"],
     allow_headers=["*"],
 )
 
-# Database pool
 pool = None
-app.mount("/static", StaticFiles(directory="."), name="static")
-
-@app.get("/")
-async def serve_frontend():
-    return FileResponse("index.html")
 
 @app.on_event("startup")
 async def startup():
@@ -37,22 +30,33 @@ async def startup():
 async def shutdown():
     await pool.close()
 
-# ----- Full word profile -----
+# -------------------------------------------------------------------
+# Serve the frontend static files
+# -------------------------------------------------------------------
+app.mount("/static", StaticFiles(directory="."), name="static")
+
+@app.get("/")
+async def serve_frontend():
+    return FileResponse("index.html")
+
+# -------------------------------------------------------------------
+# API endpoints
+# -------------------------------------------------------------------
+
+# Word profile (no sentences) – fast initial load
 @app.get("/api/word/{word_id}")
-async def full_word(word_id: int):
+async def word_profile(word_id: int):
     async with pool.acquire() as conn:
-        # Single query that returns everything as JSON
         query = """
         SELECT
-            w.*,
-            (SELECT json_agg(s.* ORDER BY complexity)
-             FROM sentences s
-             WHERE s.word_id = w.id) AS sentences,
+            w.id, w.simplified, w.traditional, w.usage_note,
+            w.hsk, w.new_hsk, w.tocfl, w.freq,
+            w.senses, w.trad_map, w.contexts,
             (SELECT json_agg(json_build_object(
-                    'id', r.id, 'simplified', r.simplified, 'traditional', r.traditional
+                'id', r.id, 'simplified', r.simplified, 'traditional', r.traditional
             )) FROM words r WHERE r.id = ANY(w.relations)) AS relations,
             (SELECT json_agg(json_build_object(
-                    'id', r.id, 'simplified', r.simplified, 'traditional', r.traditional
+                'id', r.id, 'simplified', r.simplified, 'traditional', r.traditional
             )) FROM words r WHERE r.id = ANY(w.relations_d)) AS relations_d
         FROM words w
         WHERE w.id = $1
@@ -62,7 +66,31 @@ async def full_word(word_id: int):
             raise HTTPException(status_code=404, detail="Word not found")
         return dict(row)
 
-# ----- Light word profile -----
+# Sentences for a word – loaded later
+@app.get("/api/word/{word_id}/sentences")
+async def word_sentences(word_id: int):
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            "SELECT id, contexts_index, complexity, simp, trad, translation "
+            "FROM sentences WHERE word_id = $1 ORDER BY complexity",
+            word_id
+        )
+        return [dict(r) for r in rows]
+
+# Search – returns minimal data for the side panel
+@app.get("/api/search")
+async def search(q: str = Query(..., min_length=1)):
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            "SELECT id, simplified, traditional, hsk, new_hsk, tocfl, freq "
+            "FROM words "
+            "WHERE simplified ILIKE '%' || $1 || '%' OR traditional ILIKE '%' || $1 || '%' "
+            "ORDER BY freq DESC LIMIT 30",
+            q
+        )
+        return [dict(r) for r in rows]
+
+# Light profile (kept for completeness)
 @app.get("/api/word/{word_id}/light")
 async def light_word(word_id: int):
     async with pool.acquire() as conn:
@@ -73,16 +101,3 @@ async def light_word(word_id: int):
         if not row:
             raise HTTPException(404)
         return dict(row)
-
-# ----- Search -----
-@app.get("/api/search")
-async def search(q: str = Query(..., min_length=1)):
-    async with pool.acquire() as conn:
-        # Simple ILIKE search on both simplified and traditional
-        rows = await conn.fetch(
-            "SELECT id, simplified, traditional, freq, hsk, new_hsk, tocfl FROM words "
-            "WHERE simplified ILIKE '%' || $1 || '%' OR traditional ILIKE '%' || $1 || '%' "
-            "ORDER BY freq DESC LIMIT 30",
-            q
-        )
-        return [dict(r) for r in rows]

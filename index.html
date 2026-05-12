@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,58 +15,37 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 1rem;
+      background: var(--bg); color: var(--text); padding: 1rem;
     }
-    .container { max-width: 800px; margin: 0 auto; }
-    header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-    h1 {
-      font-size: 2rem;
-      color: var(--accent);
-      margin-bottom: 1rem;
-    }
+    .container { max-width: 1100px; margin: 0 auto; display: flex; gap: 2rem; }
+    .main-column { flex: 1; min-width: 0; }
+    .side-column { width: 280px; flex-shrink: 0; }
+
+    /* Header & toggles */
+    header { margin-bottom: 1.5rem; }
+    h1 { font-size: 2rem; color: var(--accent); margin-bottom: 1rem; text-align: center; }
     #search-box {
-      width: 100%;
-      padding: 0.8rem 1rem;
-      font-size: 1.2rem;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      margin-bottom: 0.5rem;
+      width: 100%; padding: 0.8rem 1rem; font-size: 1.2rem;
+      border: 2px solid var(--border); border-radius: 12px; outline: none;
     }
     #search-box:focus { border-color: var(--accent); }
-    #search-results {
-      list-style: none;
-      margin: 1rem 0;
+
+    .toggles {
+      display: flex; justify-content: center; gap: 2rem; margin: 1rem 0;
+      flex-wrap: wrap; background: var(--card); padding: 0.5rem 1rem;
+      border-radius: 12px; border: 1px solid var(--border);
     }
-    .result-item {
-      background: var(--card);
-      padding: 0.8rem 1rem;
-      border-radius: 8px;
-      margin-bottom: 0.4rem;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      transition: background 0.2s;
-    }
-    .result-item:hover { background: #f9f5f0; }
-    .result-item .zh { font-size: 1.3rem; font-weight: bold; }
-    .result-item .meta { font-size: 0.85rem; color: #666; margin-top: 0.2rem; }
+    .toggle-group { display: flex; align-items: center; gap: 0.5rem; }
+    .toggle-group label { font-size: 0.9rem; cursor: pointer; }
+    .toggle-group input[type="radio"],
+    .toggle-group input[type="checkbox"] { accent-color: var(--accent); }
+
+    /* Word detail card */
     #word-detail {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 1.5rem;
-      margin-top: 1.5rem;
+      background: var(--card); border-radius: 12px; padding: 1.5rem;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
-    .sense {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.6rem;
-      margin-bottom: 0.6rem;
-    }
+    .sense { border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; margin-bottom: 0.6rem; }
     .sense:last-child { border-bottom: none; }
     .sense .pinyin { color: var(--accent); font-weight: 500; }
     .sense .def { margin-top: 0.2rem; }
@@ -75,91 +53,235 @@
     .context h3 { font-size: 1rem; color: #8b5e3c; }
     .examples { margin-top: 0.5rem; padding-left: 1.2rem; }
     .examples li { margin-bottom: 0.25rem; }
-    .relation { display: inline-block; background: #e8e0d5; padding: 0.2rem 0.6rem; border-radius: 16px; margin: 0.2rem; font-size: 0.9rem; cursor: pointer; }
+    .relation { display: inline-block; background: #e8e0d5; padding: 0.2rem 0.6rem;
+                border-radius: 16px; margin: 0.2rem; font-size: 0.9rem; cursor: pointer; }
     .relation:hover { background: #d4c9b8; }
     .loading { text-align: center; color: #888; padding: 2rem; }
     .error { color: red; }
+
+    /* Side panel */
+    #search-results {
+      background: var(--card); border-radius: 12px; padding: 0.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      list-style: none; max-height: 70vh; overflow-y: auto;
+    }
+    .result-item {
+      padding: 0.6rem 0.8rem; border-radius: 8px; cursor: pointer;
+      border-bottom: 1px solid var(--border); transition: background 0.2s;
+    }
+    .result-item:hover { background: #f9f5f0; }
+    .result-item .zh { font-size: 1.1rem; font-weight: bold; }
+    .result-item .meta { font-size: 0.8rem; color: #666; margin-top: 0.1rem; }
+
+    @media (max-width: 700px) {
+      .container { flex-direction: column; }
+      .side-column { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>Dictionary</h1>
-      <input type="text" id="search-box" placeholder="Search Chinese word... (simplified or traditional)" autocomplete="off">
-    </header>
-    <ul id="search-results"></ul>
-    <div id="word-detail" style="display:none;"></div>
+    <div class="main-column">
+      <header>
+        <h1>📖 中文字典</h1>
+        <input type="text" id="search-box" placeholder="Search Chinese word..." autocomplete="off">
+      </header>
+
+      <div class="toggles">
+        <div class="toggle-group">
+          <label><input type="radio" name="scriptToggle" value="simplified" checked> Simplified</label>
+          <label><input type="radio" name="scriptToggle" value="traditional"> Traditional</label>
+        </div>
+        <div class="toggle-group">
+          <label><input type="checkbox" id="showHSK" checked> HSK</label>
+        </div>
+        <div class="toggle-group">
+          <label><input type="checkbox" id="showNewHSK"> New HSK</label>
+        </div>
+        <div class="toggle-group">
+          <label><input type="checkbox" id="showTOCFL"> TOCFL</label>
+        </div>
+      </div>
+
+      <div id="word-detail" style="display:none;"></div>
+    </div>
+    <div class="side-column">
+      <h3 style="margin-bottom:0.5rem;">Words containing <span id="search-term"></span></h3>
+      <ul id="search-results"></ul>
+    </div>
   </div>
 
   <script>
-    // ----- CONFIG -----
-    const API_BASE = "https://whentosay-production.up.railway.app";  // replace with your Railway URL
+    // ----- Configuration -----
+    const API_BASE = "";   // same origin
 
     // ----- Elements -----
     const searchBox = document.getElementById("search-box");
     const searchResults = document.getElementById("search-results");
     const wordDetail = document.getElementById("word-detail");
+    const searchTermSpan = document.getElementById("search-term");
 
+    // Toggle elements
+    const scriptRadios = document.getElementsByName("scriptToggle");
+    const showHSK = document.getElementById("showHSK");
+    const showNewHSK = document.getElementById("showNewHSK");
+    const showTOCFL = document.getElementById("showTOCFL");
+
+    // ----- State & localStorage -----
+    function loadPrefs() {
+      const script = localStorage.getItem("scriptPref") || "simplified";
+      document.querySelector(`input[name="scriptToggle"][value="${script}"]`).checked = true;
+
+      showHSK.checked = localStorage.getItem("showHSK") !== "false";
+      showNewHSK.checked = localStorage.getItem("showNewHSK") === "true";
+      showTOCFL.checked = localStorage.getItem("showTOCFL") === "true";
+    }
+    function savePrefs() {
+      const script = document.querySelector('input[name="scriptToggle"]:checked').value;
+      localStorage.setItem("scriptPref", script);
+      localStorage.setItem("showHSK", showHSK.checked);
+      localStorage.setItem("showNewHSK", showNewHSK.checked);
+      localStorage.setItem("showTOCFL", showTOCFL.checked);
+    }
+
+    // Attach listeners to all toggles
+    scriptRadios.forEach(r => r.addEventListener("change", () => { savePrefs(); if (searchBox.value.trim()) doSearch(searchBox.value.trim()); }));
+    showHSK.addEventListener("change", () => { savePrefs(); if (searchBox.value.trim()) doSearch(searchBox.value.trim()); });
+    showNewHSK.addEventListener("change", () => { savePrefs(); if (searchBox.value.trim()) doSearch(searchBox.value.trim()); });
+    showTOCFL.addEventListener("change", () => { savePrefs(); if (searchBox.value.trim()) doSearch(searchBox.value.trim()); });
+
+    loadPrefs();
+
+    // ----- Helper: get display text based on script toggle -----
+    function getDisplayText(word) {
+      const script = document.querySelector('input[name="scriptToggle"]:checked').value;
+      if (script === "traditional" && word.traditional) {
+        return word.traditional;
+      }
+      return word.simplified;
+    }
+
+    function getSecondaryText(word) {
+      const script = document.querySelector('input[name="scriptToggle"]:checked').value;
+      if (script === "traditional" && word.simplified) {
+        return word.simplified !== word.traditional ? word.simplified : null;
+      } else if (script === "simplified" && word.traditional) {
+        return word.traditional !== word.simplified ? word.traditional : null;
+      }
+      return null;
+    }
+
+    function getLevelDisplay(word) {
+      let parts = [];
+      if (showHSK.checked && word.hsk > -1) parts.push(`HSK ${word.hsk}`);
+      if (showNewHSK.checked && word.new_hsk > -1) parts.push(`New HSK ${word.new_hsk}`);
+      if (showTOCFL.checked && word.tocfl > -1) parts.push(`TOCFL ${word.tocfl}`);
+      return parts.join(' · ');
+    }
+
+    // ----- Search -----
     let debounceTimer;
-
-    // ----- Search on input -----
     searchBox.addEventListener("input", (e) => {
       clearTimeout(debounceTimer);
-      const query = e.target.value.trim();
-      if (query.length < 1) {
+      const q = e.target.value.trim();
+      if (!q) {
         searchResults.innerHTML = "";
+        wordDetail.style.display = "none";
+        searchTermSpan.textContent = "";
         return;
       }
-      debounceTimer = setTimeout(() => doSearch(query), 200);
+      debounceTimer = setTimeout(() => doSearch(q), 200);
     });
 
     async function doSearch(q) {
+      searchTermSpan.textContent = `"${q}"`;
       try {
         const resp = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(q)}`);
         if (!resp.ok) throw new Error("Search failed");
         const data = await resp.json();
-        renderSearchResults(data);
+        renderSearchResults(data, q);
       } catch (err) {
-        searchResults.innerHTML = `<li class="error">Search error. Check API connection.</li>`;
-        console.error(err);
+        searchResults.innerHTML = `<li class="error">Search error</li>`;
       }
     }
 
-    function renderSearchResults(items) {
+    function renderSearchResults(items, query) {
       if (!items.length) {
-        searchResults.innerHTML = "<li>No results found.</li>";
+        searchResults.innerHTML = "<li>No results</li>";
         return;
       }
-      searchResults.innerHTML = items.map(item => `
-        <li class="result-item" onclick="loadWord(${item.id})">
-          <div class="zh">${item.simplified} ${item.traditional && item.traditional !== item.simplified ? `(${item.traditional})` : ''}</div>
-          <div class="meta">HSK ${item.hsk >= 1 ? item.hsk : '?'} · Freq ${item.freq}</div>
-        </li>
-      `).join("");
+
+      // Check for exact match (simplified or traditional equals query)
+      const exact = items.find(w =>
+        w.simplified === query || (w.traditional && w.traditional === query)
+      );
+
+      // Build side panel list (exclude exact match from side panel? keep it for completeness)
+      const sideItems = items; // keep all
+
+      searchResults.innerHTML = sideItems.map(item => {
+        const primary = getDisplayText(item);
+        const secondary = getSecondaryText(item);
+        const level = getLevelDisplay(item);
+        return `
+          <li class="result-item" onclick="loadWord(${item.id})">
+            <div class="zh">${primary}${secondary ? ` <small>(${secondary})</small>` : ''}</div>
+            ${level ? `<div class="meta">${level}</div>` : ''}
+          </li>
+        `;
+      }).join("");
+
+      // If exact match exists, load its full profile automatically
+      if (exact) {
+        loadWord(exact.id);
+      } else {
+        wordDetail.style.display = "none";
+      }
     }
 
-    // ----- Load full word detail -----
+    // ----- Load word profile (fast, no sentences) -----
     async function loadWord(id) {
       wordDetail.innerHTML = `<div class="loading">Loading...</div>`;
       wordDetail.style.display = "block";
       try {
-        const resp = await fetch(`${API_BASE}/api/word/${id}`);
-        if (!resp.ok) throw new Error("Word not found");
-        const word = await resp.json();
-        renderWordDetail(word);
+        const [profileResp] = await Promise.all([
+          fetch(`${API_BASE}/api/word/${id}`)
+        ]);
+        if (!profileResp.ok) throw new Error("Word not found");
+        const word = await profileResp.json();
+        renderWordProfile(word);
+        // After profile rendered, fetch sentences
+        loadSentences(id);
       } catch (err) {
         wordDetail.innerHTML = `<div class="error">Could not load word details.</div>`;
-        console.error(err);
       }
     }
 
-    function renderWordDetail(word) {
+    async function loadSentences(id) {
+      try {
+        const resp = await fetch(`${API_BASE}/api/word/${id}/sentences`);
+        if (!resp.ok) return;
+        const sentences = await resp.json();
+        if (sentences.length) {
+          renderSentences(sentences);
+        }
+      } catch (e) {
+        // fail silently – sentences are optional
+      }
+    }
+
+    function renderWordProfile(word) {
+      const primary = getDisplayText(word);
+      const secondary = getSecondaryText(word);
+      const level = getLevelDisplay(word);
+
       let html = `
         <div style="display:flex; justify-content:space-between; align-items:baseline;">
-          <h2 style="margin-bottom:0.5rem;">${word.simplified} ${word.traditional && word.traditional !== word.simplified ? `<span style="font-size:1rem; color:#666;">(${word.traditional})</span>` : ''}</h2>
-          <span style="font-size:0.8rem; color:#888;">HSK ${word.hsk >= 1 ? word.hsk : 'N/A'} · Freq ${word.freq}</span>
+          <h2 style="margin-bottom:0.3rem;">${primary}</h2>
+          ${level ? `<span style="font-size:0.9rem; color:#888;">${level}</span>` : ''}
         </div>
-        <div style="margin-bottom:1rem; color:#555;">${word.usage_note || ''}</div>
+        ${secondary ? `<div style="color:#666; margin-bottom:0.5rem;">${secondary}</div>` : ''}
+        ${word.usage_note ? `<div style="margin-bottom:1rem; color:#555;">${word.usage_note}</div>` : ''}
       `;
 
       // Senses
@@ -170,28 +292,20 @@
             <div class="sense">
               <div class="pinyin">${s.pinyin || ''} ${s.zhuyin ? '(' + s.zhuyin + ')' : ''}</div>
               <div class="def">${s.definition}</div>
-              ${s.register && s.register !== 'neutral' ? `<small>${s.register}</small>` : ''}
+              ${s.register && s.register !== 'neutral' ? `<small style="color:#888;">${s.register}</small>` : ''}
             </div>
           `;
         });
         html += '</div>';
       }
 
-      // Contexts (with matching sentences)
+      // Contexts (without sentences yet – they will be filled later)
       if (word.contexts && word.contexts.length) {
         html += '<div class="context"><h3>Contexts</h3>';
         word.contexts.forEach((ctx, idx) => {
           html += `<div style="margin-top:0.5rem;"><strong>${ctx.context_title}</strong>: ${ctx.context_description || ''}</div>`;
-          if (word.sentences) {
-            const ctx_sentences = word.sentences.filter(s => s.contexts_index === idx);
-            if (ctx_sentences.length) {
-              html += '<ul class="examples">';
-              ctx_sentences.forEach(s => {
-                html += `<li>${s.simp} / ${s.trad}<br><small>${s.translation}</small></li>`;
-              });
-              html += '</ul>';
-            }
-          }
+          // Placeholder for sentences of this context
+          html += `<ul class="examples" id="ctx-sentences-${idx}"></ul>`;
         });
         html += '</div>';
       }
@@ -200,19 +314,37 @@
       if (word.relations && word.relations.length) {
         html += '<div style="margin-top:1rem;"><strong>Related:</strong> ';
         word.relations.forEach(r => {
-          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${r.simplified}${r.traditional ? '·'+r.traditional : ''}</span> `;
+          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${getDisplayText(r)}</span> `;
         });
         html += '</div>';
       }
       if (word.relations_d && word.relations_d.length) {
         html += '<div style="margin-top:0.5rem;"><strong>See also:</strong> ';
         word.relations_d.forEach(r => {
-          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${r.simplified}${r.traditional ? '·'+r.traditional : ''}</span> `;
+          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${getDisplayText(r)}</span> `;
         });
         html += '</div>';
       }
 
       wordDetail.innerHTML = html;
+    }
+
+    function renderSentences(sentences) {
+      // Group sentences by contexts_index
+      const grouped = {};
+      sentences.forEach(s => {
+        const idx = s.contexts_index;
+        if (!grouped[idx]) grouped[idx] = [];
+        grouped[idx].push(s);
+      });
+
+      for (const [ctxIdx, sents] of Object.entries(grouped)) {
+        const ul = document.getElementById(`ctx-sentences-${ctxIdx}`);
+        if (!ul) continue;
+        ul.innerHTML = sents.map(s => `
+          <li>${s.simp} / ${s.trad}<br><small>${s.translation}</small></li>
+        `).join("");
+      }
     }
 
     // Allow direct loading by URL hash (e.g., #id=205)
