@@ -322,7 +322,6 @@
     function renderWordProfile(word) {
       const primary = getDisplayText(word);
       const level = getLevelDisplay(word);
-
       let html = `
         <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">
           <h2 style="margin-bottom:0.3rem;">${primary}</h2>
@@ -331,10 +330,25 @@
         ${word.usage_note ? `<div style="margin-bottom:1rem; color:#555; font-style:italic;">${word.usage_note}</div>` : ''}
       `;
 
-      // Senses
-      if (word.senses && word.senses.length) {
+      // -------------------- Senses (SAFE VERSION) --------------------
+      let senses = word.senses || word.senses;
+      // If it's a string (e.g. double-encoded JSON), parse it
+      if (typeof senses === "string") {
+        try {
+          senses = JSON.parse(senses);
+        } catch (e) {
+          console.warn("Could not parse senses string:", e);
+          senses = []; // fallback to empty array
+        }
+      }
+      // If it's still not an array (e.g. an object), wrap it
+      if (!Array.isArray(senses)) {
+        senses = senses ? [senses] : [];
+      }
+
+      if (senses.length) {
         html += '<div><h3>Senses</h3>';
-        word.senses.forEach(s => {
+        senses.forEach(s => {
           const pron = getPronunciation(s);
           html += `
             <div class="sense">
@@ -346,36 +360,7 @@
         });
         html += '</div>';
       }
-
-      // Contexts (placeholders for sentences)
-      if (word.contexts && word.contexts.length) {
-        html += '<div class="context"><h3>Contexts</h3>';
-        word.contexts.forEach((ctx, idx) => {
-          html += `<div style="margin-top:0.5rem;"><strong>${ctx.context_title}</strong>: ${ctx.context_description || ''}</div>`;
-          html += `<ul class="examples" id="ctx-sentences-${idx}"></ul>`;
-        });
-        html += '</div>';
-      }
-
-      // Related words (both directions)
-      if (word.relations && word.relations.length) {
-        html += '<div style="margin-top:1rem;"><strong>Related:</strong> ';
-        word.relations.forEach(r => {
-          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${getDisplayText(r)}</span> `;
-        });
-        html += '</div>';
-      }
-      if (word.relations_d && word.relations_d.length) {
-        html += '<div style="margin-top:0.5rem;"><strong>See also:</strong> ';
-        word.relations_d.forEach(r => {
-          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${getDisplayText(r)}</span> `;
-        });
-        html += '</div>';
-      }
-
-      wordDetail.innerHTML = html;
     }
-
     function renderSentences(sentences) {
       const grouped = {};
       sentences.forEach(s => {
