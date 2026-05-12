@@ -1,117 +1,480 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Chinese Dictionary</title>
+
   <style>
     :root {
-      --bg: #f5f0eb;
+      --bg: #eef4fb;
       --card: #ffffff;
-      --text: #2d2a26;
-      --accent: #c44536;
-      --border: #ddd6cf;
+      --text: #1f2a37;
+      --accent: #2f6fed;
+      --accent-soft: #dce8ff;
+      --border: #d7e3f3;
+      --muted: #667085;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding: 1rem;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
     }
-    .container { max-width: 1100px; margin: 0 auto; display: flex; gap: 2rem; }
-    .main-column { flex: 1; min-width: 0; }
-    .side-column { width: 300px; flex-shrink: 0; }
 
-    header { margin-bottom: 1.5rem; }
-    h1 { font-size: 2rem; color: var(--accent); margin-bottom: 1rem; text-align: center; }
-    #search-box {
-      width: 100%; padding: 0.8rem 1rem; font-size: 1.2rem;
-      border: 2px solid var(--border); border-radius: 12px; outline: none;
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
     }
-    #search-box:focus { border-color: var(--accent); }
+
+    .main-column {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .side-column {
+      width: 320px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    header {
+      margin-bottom: 1.2rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    #search-box {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      font-size: 1.1rem;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      background: white;
+      transition: 0.2s;
+    }
+
+    #search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(47,111,237,0.12);
+    }
 
     .toggles {
-      display: flex; justify-content: center; align-items: center; gap: 1.5rem;
-      margin: 1rem 0; background: var(--card); padding: 0.8rem 1rem;
-      border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 1rem 0;
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    .toggle-group { display: flex; align-items: center; gap: 0.5rem; }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
 
     .switch {
-      position: relative; display: inline-block; width: 50px; height: 24px;
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
     }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #ccc; transition: .4s; border-radius: 24px;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 18px; width: 18px;
-      left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%;
-    }
-    input:checked + .slider { background-color: var(--accent); }
-    input:checked + .slider:before { transform: translateX(26px); }
 
-    .pron-select select { padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--border); }
-    .checkbox-group label { margin-right: 1rem; }
-    .checkbox-group input[type="checkbox"] { accent-color: var(--accent); }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #c7d4ea;
+      border-radius: 24px;
+      transition: .3s;
+      cursor: pointer;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: .3s;
+    }
+
+    input:checked + .slider {
+      background: var(--accent);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    select {
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: white;
+    }
+
+    .checkbox-group label {
+      margin-right: 0.7rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(18, 38, 63, 0.04);
+    }
 
     #word-detail {
-      background: var(--card); border-radius: 12px; padding: 1.5rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      padding: 1.5rem;
+      display: none;
     }
-    .sense { border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; margin-bottom: 0.6rem; }
-    .sense:last-child { border-bottom: none; }
-    .sense .pinyin { color: var(--accent); font-weight: 500; }
-    .sense .def { margin-top: 0.2rem; }
-    .context { margin-top: 1.2rem; }
-    .context h3 { font-size: 1rem; color: #8b5e3c; }
-    .examples { margin-top: 0.5rem; padding-left: 1.2rem; }
-    .examples li { margin-bottom: 0.25rem; }
-    .relation { display: inline-block; background: #e8e0d5; padding: 0.2rem 0.6rem;
-                border-radius: 16px; margin: 0.2rem; font-size: 0.9rem; cursor: pointer; }
-    .relation:hover { background: #d4c9b8; }
-    .loading { text-align: center; color: #888; padding: 2rem; }
-    .error { color: red; }
+
+    .word-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .word-main {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .word-alt {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 1.2rem;
+    }
+
+    .level-info {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .sense {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+
+    .sense:last-child {
+      border-bottom: none;
+    }
+
+    .sense-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .pinyin {
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .definition {
+      line-height: 1.6;
+    }
+
+    .register {
+      margin-top: 0.4rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    .region-wrapper {
+      min-width: 120px;
+      text-align: right;
+    }
+
+    .region-title {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .region-tags {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .region-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 22px;
+      padding: 0 0.45rem;
+      border-radius: 999px;
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .r-red { background: #e5484d; }
+    .r-blue { background: #3578e5; }
+    .r-black { background: #222; }
+    .r-yellow {
+      background: #f0c419;
+      color: #222;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--accent);
+    }
+
+    .context-block {
+      margin-top: 1.5rem;
+    }
+
+    .context-item {
+      margin-bottom: 1rem;
+    }
+
+    .context-name {
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .sentence-group {
+      margin-top: 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fbff;
+    }
+
+    .sentence-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .sentence-toggle:hover {
+      background: #edf4ff;
+    }
+
+    .sentence-content {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 1rem;
+      background: white;
+    }
+
+    .sentence-group.open .sentence-content {
+      display: block;
+    }
+
+    .sentence-item {
+      padding: 0.7rem 0;
+      border-bottom: 1px solid #edf1f7;
+    }
+
+    .sentence-item:last-child {
+      border-bottom: none;
+    }
+
+    .sentence-zh {
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .sentence-en {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .relation-section {
+      margin-top: 1.5rem;
+    }
+
+    .relation-tags {
+      margin-top: 0.5rem;
+    }
+
+    .relation {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      margin: 0.2rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 500;
+    }
+
+    .relation:hover {
+      background: #c7dbff;
+    }
+
+    .side-card {
+      padding: 1rem;
+    }
+
+    .usage-note {
+      line-height: 1.6;
+      color: #334155;
+      font-size: 0.95rem;
+    }
 
     #search-results {
-      background: var(--card); border-radius: 12px; padding: 0.5rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      list-style: none; max-height: 70vh; overflow-y: auto;
+      list-style: none;
+      max-height: 70vh;
+      overflow-y: auto;
     }
-    .result-item {
-      padding: 0.6rem 0.8rem; border-radius: 8px; cursor: pointer;
-      border-bottom: 1px solid var(--border); transition: background 0.2s;
-    }
-    .result-item:hover { background: #f9f5f0; }
-    .result-item .zh { font-size: 1.1rem; font-weight: bold; }
-    .result-item .meta { font-size: 0.8rem; color: #666; margin-top: 0.1rem; }
 
-    @media (max-width: 700px) {
-      .container { flex-direction: column; }
-      .side-column { width: 100%; }
+    .result-item {
+      padding: 0.85rem;
+      border-radius: 12px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: 0.2s;
+    }
+
+    .result-item:hover {
+      background: #f5f9ff;
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+    }
+
+    .result-item .zh {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .result-item .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem;
+    }
+
+    .error {
+      color: #d92d20;
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .side-column {
+        width: 100%;
+      }
+
+      .sense-top {
+        flex-direction: column;
+      }
+
+      .region-wrapper {
+        text-align: left;
+      }
+
+      .region-tags {
+        justify-content: flex-start;
+      }
     }
   </style>
 </head>
+
 <body>
+
   <div class="container">
+
     <div class="main-column">
+
       <header>
-        <h1>📖 中文字典</h1>
-        <input type="text" id="search-box" placeholder="Search Chinese word..." autocomplete="off">
+        <h1>📘 中文字典</h1>
+
+        <input
+          type="text"
+          id="search-box"
+          placeholder="Search Chinese word..."
+          autocomplete="off"
+        />
       </header>
 
       <div class="toggles">
+
         <div class="toggle-group">
           <span>简</span>
+
           <label class="switch">
             <input type="checkbox" id="scriptSwitch">
             <span class="slider"></span>
           </label>
+
           <span>繁</span>
         </div>
 
-        <div class="toggle-group pron-select">
+        <div class="toggle-group">
           <label>Pron:</label>
+
           <select id="pronSelect">
             <option value="pinyin">Pinyin</option>
             <option value="pinyin_tw">Pinyin TW</option>
@@ -124,225 +487,769 @@
           <label><input type="checkbox" id="showNewHSK"> New HSK</label>
           <label><input type="checkbox" id="showTOCFL"> TOCFL</label>
         </div>
+
       </div>
 
-      <div id="word-detail" style="display:none;"></div>
+      <div id="word-detail" class="card"></div>
+
     </div>
+
     <div class="side-column">
-      <h3 style="margin-bottom:0.5rem;">Related words</h3>
-      <ul id="search-results"></ul>
+
+      <div
+        id="usage-note-card"
+        class="card side-card"
+        style="display:none;"
+      >
+        <div class="section-title">Usage note</div>
+        <div id="usage-note-content" class="usage-note"></div>
+      </div>
+
+      <div class="card side-card">
+        <div class="section-title">Related words</div>
+        <ul id="search-results"></ul>
+      </div>
+
     </div>
+
   </div>
 
   <script>
     const API_BASE = "";
 
-    // Elements
     const searchBox = document.getElementById("search-box");
     const searchResults = document.getElementById("search-results");
     const wordDetail = document.getElementById("word-detail");
+
     const scriptSwitch = document.getElementById("scriptSwitch");
     const pronSelect = document.getElementById("pronSelect");
+
     const showHSK = document.getElementById("showHSK");
     const showNewHSK = document.getElementById("showNewHSK");
     const showTOCFL = document.getElementById("showTOCFL");
 
-    // ---------- LOCAL STORAGE ----------
+    const usageNoteCard = document.getElementById("usage-note-card");
+    const usageNoteContent = document.getElementById("usage-note-content");
+
+    // ---------------- PREFS ----------------
+
     function loadPrefs() {
       scriptSwitch.checked = localStorage.getItem("scriptPref") === "traditional";
-      pronSelect.value = localStorage.getItem("pronPref") || "pinyin";
-      showHSK.checked = localStorage.getItem("showHSK") !== "false";
-      showNewHSK.checked = localStorage.getItem("showNewHSK") === "true";
-      showTOCFL.checked = localStorage.getItem("showTOCFL") === "true";
+
+      pronSelect.value =
+        localStorage.getItem("pronPref") || "pinyin";
+
+      showHSK.checked =
+        localStorage.getItem("showHSK") !== "false";
+
+      showNewHSK.checked =
+        localStorage.getItem("showNewHSK") === "true";
+
+      showTOCFL.checked =
+        localStorage.getItem("showTOCFL") === "true";
     }
+
     function savePrefs() {
-      localStorage.setItem("scriptPref", scriptSwitch.checked ? "traditional" : "simplified");
-      localStorage.setItem("pronPref", pronSelect.value);
-      localStorage.setItem("showHSK", showHSK.checked);
-      localStorage.setItem("showNewHSK", showNewHSK.checked);
-      localStorage.setItem("showTOCFL", showTOCFL.checked);
+      localStorage.setItem(
+        "scriptPref",
+        scriptSwitch.checked ? "traditional" : "simplified"
+      );
+
+      localStorage.setItem(
+        "pronPref",
+        pronSelect.value
+      );
+
+      localStorage.setItem(
+        "showHSK",
+        showHSK.checked
+      );
+
+      localStorage.setItem(
+        "showNewHSK",
+        showNewHSK.checked
+      );
+
+      localStorage.setItem(
+        "showTOCFL",
+        showTOCFL.checked
+      );
     }
-    [scriptSwitch, pronSelect, showHSK, showNewHSK, showTOCFL].forEach(el => {
-      el.addEventListener("change", () => {
-        savePrefs();
-        if (searchBox.value.trim()) doSearch(searchBox.value.trim());
+
+    [scriptSwitch, pronSelect, showHSK, showNewHSK, showTOCFL]
+      .forEach(el => {
+        el.addEventListener("change", () => {
+          savePrefs();
+
+          if (searchBox.value.trim()) {
+            doSearch(searchBox.value.trim());
+          }
+        });
       });
-    });
+
     loadPrefs();
 
-    // ---------- HELPERS ----------
-    function getScriptPref() { return scriptSwitch.checked ? "traditional" : "simplified"; }
-    function getDisplayText(word) {
-      return getScriptPref() === "traditional" && word.traditional ? word.traditional : word.simplified || "";
-    }
-    function getLevelDisplay(word) {
-      let parts = [];
-      if (showHSK.checked && word.hsk > -1) parts.push(`HSK ${word.hsk}`);
-      if (showNewHSK.checked && word.new_hsk > -1) parts.push(`New HSK ${word.new_hsk}`);
-      if (showTOCFL.checked && word.tocfl > -1) parts.push(`TOCFL ${word.tocfl}`);
-      return parts.join(' · ');
-    }
-    function getPronunciation(sense) {
-      const key = pronSelect.value;
-      return sense[key] || "";
-    }
+    // ---------------- HELPERS ----------------
 
-    // Safe array parser – handles JSONB fields that might arrive as strings
     function ensureArray(thing) {
       if (!thing) return [];
+
       if (Array.isArray(thing)) return thing;
+
       if (typeof thing === "string") {
-        try { return JSON.parse(thing); } catch(e) { return []; }
+        try {
+          return JSON.parse(thing);
+        } catch(e) {
+          return [];
+        }
       }
-      return [thing];  // object or scalar – wrap it
+
+      return [thing];
     }
 
-    // ---------- SEARCH ----------
+    function getScriptPref() {
+      return scriptSwitch.checked
+        ? "traditional"
+        : "simplified";
+    }
+
+    function getDisplayText(word) {
+      return (
+        getScriptPref() === "traditional" &&
+        word.traditional
+      )
+        ? word.traditional
+        : word.simplified || "";
+    }
+
+    // NEW:
+    // Show alternative traditional forms from traditional_map
+    function getTraditionalVariantText(word) {
+
+      if (getScriptPref() !== "traditional") {
+        return "";
+      }
+
+      const tradMap = ensureArray(word.traditional_map);
+
+      if (!tradMap.length || tradMap.length <= 1) {
+        return "";
+      }
+
+      // Skip index 0
+      const variants = tradMap.slice(1).filter(Boolean);
+
+      if (!variants.length) {
+        return "";
+      }
+
+      return `(${variants.join("/")})`;
+    }
+
+    function getLevelDisplay(word) {
+      const parts = [];
+
+      if (showHSK.checked && word.hsk > -1) {
+        parts.push(`HSK ${word.hsk}`);
+      }
+
+      if (showNewHSK.checked && word.new_hsk > -1) {
+        parts.push(`New HSK ${word.new_hsk}`);
+      }
+
+      if (showTOCFL.checked && word.tocfl > -1) {
+        parts.push(`TOCFL ${word.tocfl}`);
+      }
+
+      return parts.join(" · ");
+    }
+
+    function getPronunciation(sense) {
+      return sense[pronSelect.value] || "";
+    }
+
+    // ---------------- REGION TAGS ----------------
+
+    const REGION_MAP = {
+      Mainland_China: {
+        short: "Ch",
+        class: "r-red"
+      },
+
+      Taiwan: {
+        short: "Tw",
+        class: "r-blue"
+      },
+
+      Hong_Kong_Macau: {
+        short: "HK",
+        class: "r-black"
+      },
+
+      Singapore_Malaysia: {
+        short: "SM",
+        class: "r-yellow"
+      },
+
+      Sichuan_Chongqing: {
+        short: "Si",
+        class: "r-yellow"
+      },
+
+      North_China: {
+        short: "NC",
+        class: "r-red"
+      },
+
+      South_China: {
+        short: "SC",
+        class: "r-red"
+      }
+    };
+
+    function renderRegions(sense) {
+
+      const regions = ensureArray(sense.regions);
+
+      if (!regions.length) {
+        return "";
+      }
+
+      const title =
+        regions.length > 1
+          ? "Regions"
+          : "Region";
+
+      return `
+        <div class="region-wrapper">
+
+          <div class="region-title">
+            ${title}
+          </div>
+
+          <div class="region-tags">
+
+            ${regions.map(region => {
+
+              const config = REGION_MAP[region];
+
+              if (!config) return "";
+
+              return `
+                <span
+                  class="region-tag ${config.class}"
+                  title="${region}"
+                >
+                  ${config.short}
+                </span>
+              `;
+            }).join("")}
+
+          </div>
+
+        </div>
+      `;
+    }
+
+    // ---------------- SEARCH ----------------
+
     let debounceTimer;
+
     searchBox.addEventListener("input", () => {
+
       clearTimeout(debounceTimer);
+
       const q = searchBox.value.trim();
-      if (!q) { searchResults.innerHTML = ""; wordDetail.style.display = "none"; return; }
-      debounceTimer = setTimeout(() => doSearch(q), 200);
+
+      if (!q) {
+        searchResults.innerHTML = "";
+        wordDetail.style.display = "none";
+        usageNoteCard.style.display = "none";
+        return;
+      }
+
+      debounceTimer =
+        setTimeout(() => doSearch(q), 200);
     });
 
     async function doSearch(q) {
+
       try {
-        const resp = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(q)}`);
-        if (!resp.ok) throw new Error("Search failed");
+
+        const resp = await fetch(
+          `${API_BASE}/api/search?q=${encodeURIComponent(q)}`
+        );
+
+        if (!resp.ok) {
+          throw new Error("Search failed");
+        }
+
         const data = await resp.json();
+
         renderSearchResults(data, q);
+
       } catch (err) {
-        searchResults.innerHTML = `<li class="error">Search error: ${err.message}</li>`;
+
+        searchResults.innerHTML = `
+          <li class="error">
+            Search error: ${err.message}
+          </li>
+        `;
       }
     }
 
     function renderSearchResults(items, query) {
-      const exact = items.find(w => w.simplified === query || (w.traditional && w.traditional === query));
-      const sideItems = exact ? items.filter(w => w.id !== exact.id) : items;
-      searchResults.innerHTML = sideItems.length
-        ? sideItems.map(item => {
-            const primary = getDisplayText(item);
-            const level = getLevelDisplay(item);
-            return `<li class="result-item" onclick="loadWord(${item.id})">
-              <div class="zh">${primary}</div>
-              ${level ? `<div class="meta">${level}</div>` : ''}
-            </li>`;
-          }).join("")
-        : "<li>No related words</li>";
 
-      if (exact) loadWord(exact.id);
-      else wordDetail.style.display = "none";
+      const exact = items.find(
+        w =>
+          w.simplified === query ||
+          (w.traditional && w.traditional === query)
+      );
+
+      const sideItems =
+        exact
+          ? items.filter(w => w.id !== exact.id)
+          : items;
+
+      searchResults.innerHTML =
+        sideItems.length
+          ? sideItems.map(item => {
+
+              const primary = getDisplayText(item);
+              const level = getLevelDisplay(item);
+
+              return `
+                <li
+                  class="result-item"
+                  onclick="loadWord(${item.id})"
+                >
+                  <div class="zh">
+                    ${primary}
+                  </div>
+
+                  ${
+                    level
+                      ? `<div class="meta">${level}</div>`
+                      : ""
+                  }
+                </li>
+              `;
+            }).join("")
+          : "<li>No related words</li>";
+
+      if (exact) {
+        loadWord(exact.id);
+      } else {
+        wordDetail.style.display = "none";
+      }
     }
 
-    // ---------- LOAD WORD PROFILE ----------
+    // ---------------- WORD LOAD ----------------
+
     async function loadWord(id) {
-      const url = `${API_BASE}/api/word/${id}`;
-      console.log("Fetching full word:", url);
-      wordDetail.innerHTML = `<div class="loading">Loading...</div>`;
+
+      wordDetail.innerHTML =
+        `<div class="loading">Loading...</div>`;
+
       wordDetail.style.display = "block";
+
       try {
-        const resp = await fetch(url);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+        const resp = await fetch(
+          `${API_BASE}/api/word/${id}`
+        );
+
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+
         const word = await resp.json();
+
         renderWordProfile(word);
-        loadSentences(id);   // fire and forget
+
+        loadSentences(id);
+
       } catch (err) {
-        console.error(err);
-        wordDetail.innerHTML = `<div class="error">Could not load word details.<br><small>${url}<br>${err.message}</small></div>`;
+
+        wordDetail.innerHTML = `
+          <div class="error">
+            Could not load word details
+          </div>
+        `;
       }
     }
 
     async function loadSentences(id) {
+
       try {
-        const resp = await fetch(`${API_BASE}/api/word/${id}/sentences`);
+
+        const resp = await fetch(
+          `${API_BASE}/api/word/${id}/sentences`
+        );
+
         if (!resp.ok) return;
+
         const sentences = await resp.json();
-        if (sentences && sentences.length) renderSentences(sentences);
-      } catch (e) { /* optional */ }
+
+        if (sentences?.length) {
+          renderSentences(sentences);
+        }
+
+      } catch(e) {}
     }
 
+    // ---------------- WORD RENDER ----------------
+
     function renderWordProfile(word) {
+
       const primary = getDisplayText(word);
+
+      const traditionalVariants =
+        getTraditionalVariantText(word);
+
       const level = getLevelDisplay(word);
 
-      let html = `<div style="display:flex; justify-content:space-between; flex-wrap:wrap; align-items:baseline;">
-        <h2>${primary}</h2>
-        ${level ? `<span style="color:#888; font-size:0.9rem;">${level}</span>` : ''}
-      </div>`;
-      if (word.usage_note) html += `<div style="color:#555; font-style:italic; margin-bottom:1rem;">${word.usage_note}</div>`;
+      // Usage note moved to sidebar
+      if (word.usage_note) {
 
-      // Senses (safe)
+        usageNoteCard.style.display = "block";
+
+        usageNoteContent.innerHTML =
+          word.usage_note;
+
+      } else {
+
+        usageNoteCard.style.display = "none";
+      }
+
+      let html = `
+        <div class="word-header">
+
+          <div>
+
+            <div class="word-main">
+              ${primary}
+
+              ${
+                traditionalVariants
+                  ? `<span class="word-alt">${traditionalVariants}</span>`
+                  : ""
+              }
+            </div>
+
+          </div>
+
+          ${
+            level
+              ? `<div class="level-info">${level}</div>`
+              : ""
+          }
+
+        </div>
+      `;
+
+      // ---------------- SENSES ----------------
+
       const senses = ensureArray(word.senses);
-      if (senses.length) {
-        html += '<div><h3>Senses</h3>';
-        senses.forEach(s => {
-          const pron = getPronunciation(s);
-          html += `<div class="sense">
-            ${pron ? `<div class="pinyin">${pron}</div>` : ''}
-            <div class="def">${s.definition}</div>
-            ${s.register && s.register !== 'neutral' ? `<small style="color:#888;">${s.register}</small>` : ''}
-          </div>`;
-        });
-        html += '</div>';
-      }
 
-      // Contexts (safe)
+      senses.forEach(sense => {
+
+        html += `
+          <div class="sense">
+
+            <div class="sense-top">
+
+              <div>
+
+                ${
+                  getPronunciation(sense)
+                    ? `
+                      <div class="pinyin">
+                        ${getPronunciation(sense)}
+                      </div>
+                    `
+                    : ""
+                }
+
+                <div class="definition">
+                  ${sense.definition || ""}
+                </div>
+
+                ${
+                  sense.register &&
+                  sense.register !== "neutral"
+                    ? `
+                      <div class="register">
+                        ${sense.register}
+                      </div>
+                    `
+                    : ""
+                }
+
+              </div>
+
+              ${renderRegions(sense)}
+
+            </div>
+
+          </div>
+        `;
+      });
+
+      // ---------------- CONTEXTS ----------------
+
       const contexts = ensureArray(word.contexts);
+
       if (contexts.length) {
-        html += '<div class="context"><h3>Contexts</h3>';
+
+        html += `
+          <div class="context-block">
+
+            <div class="section-title">
+              Contexts
+            </div>
+        `;
+
         contexts.forEach((ctx, idx) => {
-          html += `<div style="margin-top:0.5rem;"><strong>${ctx.context_title}</strong>: ${ctx.context_description || ''}</div>`;
-          html += `<ul class="examples" id="ctx-sentences-${idx}"></ul>`;
+
+          html += `
+            <div class="context-item">
+
+              <div class="context-name">
+                ${ctx.context_title}
+              </div>
+
+              <div>
+                ${ctx.context_description || ""}
+              </div>
+
+              <div id="ctx-sentences-${idx}"></div>
+
+            </div>
+          `;
         });
-        html += '</div>';
+
+        html += `</div>`;
       }
 
-      // Relations (safe)
-      const relations = ensureArray(word.relations);
+      // ---------------- RELATIONS ----------------
+
+      const relations =
+        ensureArray(word.relations);
+
       if (relations.length) {
-        html += '<div style="margin-top:1rem;"><strong>Related:</strong> ';
+
+        html += `
+          <div class="relation-section">
+
+            <div class="section-title">
+              Related
+            </div>
+
+            <div class="relation-tags">
+        `;
+
         relations.forEach(r => {
-          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${getDisplayText(r)}</span> `;
+
+          html += `
+            <span
+              class="relation"
+              onclick="loadWord(${r.id})"
+            >
+              ${getDisplayText(r)}
+            </span>
+          `;
         });
-        html += '</div>';
+
+        html += `
+            </div>
+          </div>
+        `;
       }
-      const relationsD = ensureArray(word.relations_d);
+
+      const relationsD =
+        ensureArray(word.relations_d);
+
       if (relationsD.length) {
-        html += '<div style="margin-top:0.5rem;"><strong>See also:</strong> ';
+
+        html += `
+          <div class="relation-section">
+
+            <div class="section-title">
+              See also
+            </div>
+
+            <div class="relation-tags">
+        `;
+
         relationsD.forEach(r => {
-          html += `<span class="relation" onclick="event.stopPropagation(); loadWord(${r.id})">${getDisplayText(r)}</span> `;
+
+          html += `
+            <span
+              class="relation"
+              onclick="loadWord(${r.id})"
+            >
+              ${getDisplayText(r)}
+            </span>
+          `;
         });
-        html += '</div>';
+
+        html += `
+            </div>
+          </div>
+        `;
       }
 
       wordDetail.innerHTML = html;
     }
 
+    // ---------------- SENTENCES ----------------
+
     function renderSentences(sentences) {
-      const grouped = {};
-      sentences.forEach(s => {
-        const idx = s.contexts_index;
-        if (!grouped[idx]) grouped[idx] = [];
-        grouped[idx].push(s);
+
+      const groupedByContext = {};
+
+      sentences.forEach(sentence => {
+
+        const idx = sentence.contexts_index;
+
+        if (!groupedByContext[idx]) {
+          groupedByContext[idx] = [];
+        }
+
+        groupedByContext[idx].push(sentence);
       });
-      for (const [idx, sents] of Object.entries(grouped)) {
-        const ul = document.getElementById(`ctx-sentences-${idx}`);
-        if (!ul) continue;
-        ul.innerHTML = sents.map(s =>
-          `<li>${s.simp} / ${s.trad}<br><small>${s.translation}</small></li>`
-        ).join("");
+
+      for (const [idx, contextSentences]
+        of Object.entries(groupedByContext)) {
+
+        const container =
+          document.getElementById(
+            `ctx-sentences-${idx}`
+          );
+
+        if (!container) continue;
+
+        const levels = {
+          beginner: [],
+          intermediate: [],
+          advanced: []
+        };
+
+        contextSentences.forEach(sentence => {
+
+          const complexity =
+            Number(sentence.complexity_index);
+
+          if (complexity === 1) {
+            levels.beginner.push(sentence);
+
+          } else if (complexity === 2) {
+            levels.intermediate.push(sentence);
+
+          } else if (complexity === 3) {
+            levels.advanced.push(sentence);
+          }
+        });
+
+        let html = "";
+
+        const levelConfigs = [
+          {
+            key: "beginner",
+            title: "Beginner"
+          },
+          {
+            key: "intermediate",
+            title: "Intermediate"
+          },
+          {
+            key: "advanced",
+            title: "Advanced"
+          }
+        ];
+
+        levelConfigs.forEach(config => {
+
+          const arr = levels[config.key];
+
+          if (!arr.length) return;
+
+          html += `
+            <div class="sentence-group">
+
+              <button
+                class="sentence-toggle"
+                onclick="toggleSentenceGroup(this)"
+              >
+                <span>
+                  ${config.title}
+                </span>
+
+                <span>
+                  (${arr.length})
+                </span>
+              </button>
+
+              <div class="sentence-content">
+
+                ${arr.map(sentence => {
+
+                  const zh =
+                    getScriptPref() === "traditional"
+                      ? sentence.trad
+                      : sentence.simp;
+
+                  return `
+                    <div class="sentence-item">
+
+                      <div class="sentence-zh">
+                        ${zh}
+                      </div>
+
+                      <div class="sentence-en">
+                        ${sentence.translation || ""}
+                      </div>
+
+                    </div>
+                  `;
+                }).join("")}
+
+              </div>
+
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
       }
     }
 
-    // Hash routing
-    window.addEventListener('load', () => {
+    function toggleSentenceGroup(button) {
+
+      const group =
+        button.closest(".sentence-group");
+
+      group.classList.toggle("open");
+    }
+
+    // ---------------- HASH ROUTING ----------------
+
+    window.addEventListener("load", () => {
+
       const hash = window.location.hash;
-      if (hash.startsWith('#id=')) {
-        const id = parseInt(hash.split('=')[1]);
-        if (id) loadWord(id);
+
+      if (hash.startsWith("#id=")) {
+
+        const id =
+          parseInt(hash.split("=")[1]);
+
+        if (id) {
+          loadWord(id);
+        }
       }
     });
   </script>
+
 </body>
 </html>
