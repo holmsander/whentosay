@@ -7,82 +7,82 @@
     <title>Chinese Dictionary</title>
 
     <style>
-        :root {
-            --bg: #f5f8fc;
-            --card: #ffffff;
-            --text: #1a1a1a;
-            --accent: #0072b2;
-            --accent-dark: #005a8b;
-            --accent-soft: #e6f4fa;
-            --border: #cbd5e1;
-            --muted: #475569;
-        }
+      :root {
+          --bg: #f3f8ff;
+          --card: #ffffff;
+          --text: #1a1a1a;
+          --accent: #0084d1;
+          --accent-dark: #00649f;
+          --accent-soft: #dff4ff;
+          --border: #c7d4e3;
+          --muted: #475569;
+      }
 
-        body[data-theme="black"] {
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #111827;
-            --accent: #111827;
-            --accent-dark: #030712;
-            --accent-soft: #e5e7eb;
-            --border: #cbd5e1;
-            --muted: #4b5563;
-        }
+      body[data-theme="black"] {
+          --bg: #f8fafc;
+          --card: #ffffff;
+          --text: #111827;
+          --accent: #1f2937;
+          --accent-dark: #111827;
+          --accent-soft: #e5e7eb;
+          --border: #cbd5e1;
+          --muted: #4b5563;
+      }
 
-        body[data-theme="blue"] {
-            --bg: #f5f8fc;
-            --card: #ffffff;
-            --text: #1a1a1a;
-            --accent: #0072b2;
-            --accent-dark: #005a8b;
-            --accent-soft: #e6f4fa;
-            --border: #cbd5e1;
-            --muted: #475569;
-        }
+      body[data-theme="blue"] {
+          --bg: #f3f8ff;
+          --card: #ffffff;
+          --text: #1a1a1a;
+          --accent: #0084d1;
+          --accent-dark: #00649f;
+          --accent-soft: #dff4ff;
+          --border: #c7d4e3;
+          --muted: #475569;
+      }
 
-        body[data-theme="red"] {
-            --bg: #fff8f5;
-            --card: #ffffff;
-            --text: #1f1f1f;
-            --accent: #d55e00;
-            --accent-dark: #9f4200;
-            --accent-soft: #fff1e8;
-            --border: #d6c7bf;
-            --muted: #5f514b;
-        }
+      body[data-theme="red"] {
+          --bg: #fff6f2;
+          --card: #ffffff;
+          --text: #1f1f1f;
+          --accent: #e76f00;
+          --accent-dark: #b65300;
+          --accent-soft: #ffe8da;
+          --border: #dec8bc;
+          --muted: #5f514b;
+      }
 
-        body[data-theme="purple"] {
-            --bg: #faf7ff;
-            --card: #ffffff;
-            --text: #1f1f1f;
-            --accent: #7b2cbf;
-            --accent-dark: #5a189a;
-            --accent-soft: #f0e6ff;
-            --border: #d5c7e8;
-            --muted: #584b63;
-        }
+      body[data-theme="purple"] {
+          --bg: #faf5ff;
+          --card: #ffffff;
+          --text: #1f1f1f;
+          --accent: #8b3dff;
+          --accent-dark: #6a1fcf;
+          --accent-soft: #f1e4ff;
+          --border: #dac8f0;
+          --muted: #584b63;
+      }
 
-        body[data-theme="green"] {
-            --bg: #f4fbf8;
-            --card: #ffffff;
-            --text: #1a1a1a;
-            --accent: #008a63;
-            --accent-dark: #00684a;
-            --accent-soft: #e4f6ef;
-            --border: #bfd8ce;
-            --muted: #465e55;
-        }
+      body[data-theme="green"] {
+          --bg: #f2fcf7;
+          --card: #ffffff;
+          --text: #1a1a1a;
+          --accent: #00a878;
+          --accent-dark: #007a57;
+          --accent-soft: #daf8ec;
+          --border: #bfded1;
+          --muted: #465e55;
+      }
 
-        body[data-theme="gray"] {
-            --bg: #f6f7f9;
-            --card: #ffffff;
-            --text: #171717;
-            --accent: #4b5563;
-            --accent-dark: #374151;
-            --accent-soft: #eef0f3;
-            --border: #cbd5e1;
-            --muted: #475569;
-        }
+      body[data-theme="gray"] {
+          --bg: #f5f7fa;
+          --card: #ffffff;
+          --text: #171717;
+          --accent: #5b6472;
+          --accent-dark: #3f4752;
+          --accent-soft: #edf1f5;
+          --border: #cfd8e3;
+          --muted: #475569;
+      }
 
         * {
             box-sizing: border-box;
@@ -308,11 +308,6 @@
             transition: 0.15s;
         }
 
-        .sense-box:hover {
-            border-color: #94a3b8;
-            background: #ffffff;
-        }
-
         .sense-box-top {
             display: flex;
             justify-content: space-between;
@@ -461,6 +456,7 @@
             font-weight: 800;
             color: var(--accent);
             margin-bottom: 1.2rem;
+            text-align: center;
         }
 
         .context-item {
@@ -684,6 +680,17 @@
             <header>
                 <input type="text" id="search-box" placeholder="Search Chinese word..." autocomplete="off" />
             </header>
+            <div class="toggle-group">
+                    <label>Theme:</label>
+                    <select id="themeSelect">
+                        <option value="black">Black</option>
+                        <option value="blue">Blue</option>
+                        <option value="red">Red</option>
+                        <option value="purple">Purple</option>
+                        <option value="green">Green</option>
+                        <option value="gray">Gray</option>
+                    </select>
+            </div>
 
             <div class="toggles">
                 <div class="toggle-group">
@@ -701,18 +708,6 @@
                         <option value="pinyin">Pinyin</option>
                         <option value="pinyin_tw">Pinyin TW</option>
                         <option value="zhuyin">Zhuyin</option>
-                    </select>
-                </div>
-
-                <div class="toggle-group">
-                    <label>Theme:</label>
-                    <select id="themeSelect">
-                        <option value="black">Black</option>
-                        <option value="blue">Blue</option>
-                        <option value="red">Red</option>
-                        <option value="purple">Purple</option>
-                        <option value="green">Green</option>
-                        <option value="gray">Gray</option>
                     </select>
                 </div>
 
@@ -1230,7 +1225,7 @@
                 let html = "";
 
                 const levelConfigs = [
-                    { key: "beginner", title: "Beginner" },
+                    { key: "beginner", title: "Easier" },
                     { key: "intermediate", title: "Intermediate" },
                     { key: "advanced", title: "Advanced" }
                 ];
