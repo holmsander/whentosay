@@ -418,6 +418,38 @@
       color: #d92d20;
     }
 
+    .word-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.usage-note-box {
+  max-width: 320px;
+  background: #f4f8ff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+}
+
+.usage-note-title {
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.45rem;
+}
+
+.usage-note-text {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #334155;
+  }
+
     @media (max-width: 760px) {
       .container {
         flex-direction: column;
@@ -495,15 +527,6 @@
     </div>
 
     <div class="side-column">
-
-      <div
-        id="usage-note-card"
-        class="card side-card"
-        style="display:none;"
-      >
-        <div class="section-title">Usage note</div>
-        <div id="usage-note-content" class="usage-note"></div>
-      </div>
 
       <div class="card side-card">
         <div class="section-title">Related words</div>
@@ -626,24 +649,21 @@
     // Show alternative traditional forms from traditional_map
     function getTraditionalVariantText(word) {
 
+      // Only render in traditional mode
       if (getScriptPref() !== "traditional") {
         return "";
       }
 
-      const tradMap = ensureArray(word.traditional_map);
+      // Backend field is trad_map
+      const tradMap = ensureArray(word.trad_map);
 
-      if (!tradMap.length || tradMap.length <= 1) {
+      // null or empty
+      if (!tradMap.length) {
         return "";
       }
 
-      // Skip index 0
-      const variants = tradMap.slice(1).filter(Boolean);
-
-      if (!variants.length) {
-        return "";
-      }
-
-      return `(${variants.join("/")})`;
+      // Render ALL chars inside parenthesis
+      return `(${tradMap.join("/")})`;
     }
 
     function getLevelDisplay(word) {
@@ -925,23 +945,51 @@
       let html = `
         <div class="word-header">
 
-          <div>
+          <div class="word-header-left">
 
             <div class="word-main">
+
               ${primary}
 
               ${
                 traditionalVariants
-                  ? `<span class="word-alt">${traditionalVariants}</span>`
+                  ? `
+                    <span class="word-alt">
+                      ${traditionalVariants}
+                    </span>
+                  `
                   : ""
               }
+
             </div>
+
+            ${
+              level
+                ? `
+                  <div class="level-info">
+                    ${level}
+                  </div>
+                `
+                : ""
+            }
 
           </div>
 
           ${
-            level
-              ? `<div class="level-info">${level}</div>`
+            word.usage_note
+              ? `
+                <div class="usage-note-box">
+
+                  <div class="usage-note-title">
+                    Usage note
+                  </div>
+
+                  <div class="usage-note-text">
+                    ${word.usage_note}
+                  </div>
+
+                </div>
+              `
               : ""
           }
 
@@ -1139,7 +1187,7 @@
         contextSentences.forEach(sentence => {
 
           const complexity =
-            Number(sentence.complexity_index);
+            Number(sentence.complexity);
 
           if (complexity === 1) {
             levels.beginner.push(sentence);
