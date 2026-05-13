@@ -1313,6 +1313,7 @@
                         <div class="context-item">
                             <div class="context-name">${esc(ctx.context_title || "")}</div>
                             <div>${esc(ctx.context_description || "")}</div>
+                            <span>Sentences: </span>
                             <div id="ctx-sentences-${idx}"></div>
                         </div>
                     `;
@@ -1357,7 +1358,7 @@
                     html += `
                         <div class="sentence-group">
                             <button class="sentence-toggle" onclick="toggleSentenceGroup(this)">
-                                <span>${config.title} examples</span>
+                                <span>${config.title}</span>
                                 <span aria-hidden="true">▾</span>
                             </button>
                             <div class="sentence-content">
