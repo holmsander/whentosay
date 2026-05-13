@@ -4,134 +4,30 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chinese Dictionary</title>
+    <title>When to say</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
 
     <style>
         :root {
+            /* Light theme base (default) */
             --bg: #f3f8ff;
             --card: #ffffff;
             --text: #1a1a1a;
-
-            --accent: #2563eb;
-            --accent-dark: #1d4ed8;
-            --accent-soft: #dbeafe;
-
             --border: #c7d4e3;
             --muted: #475569;
-        }
-
-        /* =========================
-           MAIN THEMES
-        ========================= */
-
-        body[data-theme="light"] {
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #111827;
-
-            --border: #d6dee8;
-            --muted: #4b5563;
+            /* These will be overridden by the tint */
+            --accent: #1f2937;
+            --accent-dark: #111827;
+            --accent-soft: #e5e7eb;
         }
 
         body[data-theme="dark"] {
             --bg: #0f172a;
-            --card: #111827;
-            --text: #f3f4f6;
-
+            --card: #1e293b;
+            --text: #f1f5f9;
             --border: #334155;
             --muted: #94a3b8;
-        }
-
-        /* =========================
-           LIGHT TINTS
-        ========================= */
-
-        body[data-theme="light"][data-tint="yellow"] {
-            --accent: #d4a100;
-            --accent-dark: #a67c00;
-            --accent-soft: #fff7d6;
-        }
-
-        body[data-theme="light"][data-tint="white"] {
-            --accent: #64748b;
-            --accent-dark: #475569;
-            --accent-soft: #f1f5f9;
-        }
-
-        body[data-theme="light"][data-tint="purple"] {
-            --accent: #8b3dff;
-            --accent-dark: #6a1fcf;
-            --accent-soft: #f1e4ff;
-        }
-
-        body[data-theme="light"][data-tint="green"] {
-            --accent: #00a878;
-            --accent-dark: #007a57;
-            --accent-soft: #daf8ec;
-        }
-
-        body[data-theme="light"][data-tint="red"] {
-            --accent: #dc2626;
-            --accent-dark: #b91c1c;
-            --accent-soft: #fee2e2;
-        }
-
-        body[data-theme="light"][data-tint="blue"] {
-            --accent: #2563eb;
-            --accent-dark: #1d4ed8;
-            --accent-soft: #dbeafe;
-        }
-
-        body[data-theme="light"][data-tint="black"] {
-            --accent: #111827;
-            --accent-dark: #000000;
-            --accent-soft: #e5e7eb;
-        }
-
-        /* =========================
-           DARK TINTS
-        ========================= */
-
-        body[data-theme="dark"][data-tint="yellow"] {
-            --accent: #facc15;
-            --accent-dark: #eab308;
-            --accent-soft: #3b3200;
-        }
-
-        body[data-theme="dark"][data-tint="white"] {
-            --accent: #e5e7eb;
-            --accent-dark: #cbd5e1;
-            --accent-soft: #1e293b;
-        }
-
-        body[data-theme="dark"][data-tint="purple"] {
-            --accent: #b388ff;
-            --accent-dark: #9f67ff;
-            --accent-soft: #2b1747;
-        }
-
-        body[data-theme="dark"][data-tint="green"] {
-            --accent: #34d399;
-            --accent-dark: #10b981;
-            --accent-soft: #052e24;
-        }
-
-        body[data-theme="dark"][data-tint="red"] {
-            --accent: #f87171;
-            --accent-dark: #ef4444;
-            --accent-soft: #3b0a0a;
-        }
-
-        body[data-theme="dark"][data-tint="blue"] {
-            --accent: #60a5fa;
-            --accent-dark: #3b82f6;
-            --accent-soft: #0f2747;
-        }
-
-        body[data-theme="dark"][data-tint="black"] {
-            --accent: #f3f4f6;
-            --accent-dark: #d1d5db;
-            --accent-soft: #1f2937;
+            /* accent colors are tint‑driven and will be set by JS */
         }
 
         * {
@@ -146,6 +42,7 @@
             color: var(--text);
             padding: 1rem;
             line-height: 1.5;
+            transition: background 0.3s, color 0.3s;
         }
 
         .container {
@@ -184,14 +81,13 @@
             border: 2px solid var(--border);
             border-radius: 14px;
             outline: none;
-            background: white;
+            background: var(--card);
             transition: 0.2s;
             color: var(--text);
         }
 
         #search-box:focus {
             border-color: var(--accent);
-            background: #ffffff;
         }
 
         .toggles {
@@ -205,6 +101,8 @@
             border-radius: 16px;
             border: 1px solid var(--border);
             flex-wrap: wrap;
+            position: relative;
+            /* for the theme menu */
         }
 
         .toggle-group {
@@ -212,6 +110,92 @@
             align-items: center;
             gap: 0.5rem;
             font-weight: 500;
+        }
+
+        /* ---------- Theme button & sub‑menu ---------- */
+        .theme-button {
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .theme-button:hover {
+            background: var(--accent-soft);
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 0.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            z-index: 100;
+            min-width: 220px;
+            display: none;
+        }
+
+        .theme-menu.open {
+            display: block;
+        }
+
+        .theme-section-title {
+            font-weight: 800;
+            margin-bottom: 0.6rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.8rem;
+        }
+
+        .theme-section {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .theme-section label {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .tint-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .tint-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+            box-sizing: content-box;
+        }
+
+        .tint-swatch:hover {
+            transform: scale(1.15);
+        }
+
+        .tint-swatch.active {
+            border-color: var(--text);
+            box-shadow: 0 0 0 2px var(--accent-soft);
         }
 
         .switch {
@@ -248,11 +232,11 @@
             transition: .3s;
         }
 
-        input:checked + .slider {
+        input:checked+.slider {
             background: var(--accent);
         }
 
-        input:checked + .slider:before {
+        input:checked+.slider:before {
             transform: translateX(26px);
         }
 
@@ -260,7 +244,7 @@
             padding: 0.4rem 0.7rem;
             border-radius: 8px;
             border: 1px solid var(--border);
-            background: white;
+            background: var(--card);
             font-weight: 500;
             color: var(--text);
         }
@@ -269,12 +253,14 @@
             margin-right: 0.7rem;
             cursor: pointer;
             font-weight: 500;
+            color: var(--text);
         }
 
         .checkbox-group input[type="checkbox"] {
             accent-color: var(--accent);
         }
 
+        /* ---------- general card ---------- */
         .card {
             background: var(--card);
             border-radius: 18px;
@@ -284,6 +270,103 @@
         #word-detail {
             padding: 1.5rem;
             display: none;
+        }
+
+        /* ================= PROFILE GRID ================= */
+        .word-profile-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 1.3rem 1.5rem;
+            align-items: start;
+        }
+
+        .word-profile-grid.no-meta {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .word-header-row {
+            grid-column: 1;
+            grid-row: 1;
+            display: inline-flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+        }
+
+        .word-characters {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            /* use text color, no hardcode */
+            color: var(--text);
+        }
+
+        .word-alt {
+            font-size: 1rem;
+            color: var(--muted);
+            font-weight: 500;
+            margin-left: 0.35rem;
+            white-space: nowrap;
+        }
+
+        .word-main-pinyin {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-left: 0.25rem;
+            line-height: 1.2;
+        }
+
+        .senses-column {
+            grid-column: 1;
+            grid-row: 2;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .meta-column {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            width: 100%;
+            min-width: 0;
+            align-self: start;
+        }
+
+        /* ---------- SENSE BOXES ---------- */
+        .sense-box {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+            transition: 0.15s;
+        }
+
+        .sense-box-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .sense-box-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sense-box .definition {
+            font-size: 1.3rem;
+            line-height: 1.45;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .register-tags {
+            margin-top: 0.55rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
         }
 
         .register-tag {
@@ -299,6 +382,188 @@
             font-weight: 700;
         }
 
+        /* ---------- META COLUMN ---------- */
+        .usage-note-box {
+            background: var(--accent-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .usage-note-title {
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.6rem;
+        }
+
+        .usage-note-text {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--text);
+            font-weight: 400;
+        }
+
+        .level-info {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-dark);
+            line-height: 1.4;
+            margin-top: 0;
+            background: var(--accent-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.65rem 0.85rem;
+        }
+
+        /* ================= REGIONS ================= */
+        .region-wrapper {
+            min-width: 110px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .region-title {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 600;
+        }
+
+        .region-tags {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .region-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 22px;
+            padding: 0 0.45rem;
+            border-radius: 999px;
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .r-red {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .r-blue {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .r-black {
+            background: #0f172a;
+            color: white;
+        }
+
+        .r-yellow {
+            background: #d6a100;
+            color: #0f172a;
+        }
+
+        /* ================= CONTEXTS ================= */
+        .context-block {
+            margin-top: 2rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .contexts-heading {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+
+        .context-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .context-name {
+            font-weight: 700;
+            margin-bottom: 0.45rem;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        /* ================= SENTENCES ================= */
+        .sentence-group {
+            margin-top: 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--card);
+        }
+
+        .sentence-toggle {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 0.95rem 1rem;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text);
+            font-size: 0.96rem;
+        }
+
+        .sentence-toggle:hover {
+            background: var(--accent-soft);
+        }
+
+        .sentence-content {
+            display: none;
+            border-top: 1px solid var(--border);
+            padding: 1rem;
+            background: var(--card);
+        }
+
+        .sentence-group.open .sentence-content {
+            display: block;
+        }
+
+        .sentence-item {
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .sentence-item:last-child {
+            border-bottom: none;
+        }
+
+        .sentence-zh {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .sentence-en {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        /* ================= SIDEBAR ================= */
         .side-card {
             background: var(--card);
             border-radius: 18px;
@@ -328,13 +593,13 @@
         }
 
         .result-item:hover {
-            background: #f1f5f9;
+            background: var(--accent-soft);
         }
 
         .result-item .zh {
             font-size: 1.1rem;
             font-weight: 700;
-            color: #0f172a;
+            color: var(--text);
         }
 
         .result-item .meta {
@@ -343,29 +608,45 @@
             margin-top: 0.2rem;
         }
 
-        body[data-theme="dark"] .usage-note-box {
-            background: #172033;
+        .loading {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem;
+            font-weight: 500;
         }
 
-        body[data-theme="dark"] .sentence-group,
-        body[data-theme="dark"] .sentence-content,
-        body[data-theme="dark"] select,
-        body[data-theme="dark"] #search-box {
-            background: #111827;
-            color: var(--text);
+        .error {
+            color: #b91c1c;
+            padding: 1rem;
+            font-weight: 500;
         }
 
-        body[data-theme="dark"] .sentence-toggle:hover,
-        body[data-theme="dark"] .result-item:hover {
-            background: #1e293b;
-        }
+        /* ================= MOBILE ================= */
+        @media (max-width: 900px) {
+            .word-profile-grid,
+            .word-profile-grid.no-meta {
+                grid-template-columns: minmax(0, 1fr);
+            }
 
-        body[data-theme="dark"] .word-characters,
-        body[data-theme="dark"] .sense-box .definition,
-        body[data-theme="dark"] .context-name,
-        body[data-theme="dark"] .result-item .zh,
-        body[data-theme="dark"] .usage-note-text {
-            color: #f8fafc;
+            .word-header-row {
+                grid-column: 1;
+                grid-row: auto;
+            }
+
+            .meta-column {
+                grid-column: 1;
+                grid-row: auto;
+                width: 100%;
+            }
+
+            .senses-column {
+                grid-column: 1;
+                grid-row: auto;
+            }
+
+            .region-wrapper {
+                min-width: auto;
+            }
         }
 
         @media (max-width: 760px) {
@@ -381,6 +662,38 @@
                 width: 100%;
             }
 
+            .sense-box-top {
+                flex-direction: column;
+            }
+
+            .region-wrapper {
+                text-align: left;
+                margin-top: 0.6rem;
+            }
+
+            .region-tags {
+                justify-content: flex-start;
+            }
+
+            .word-characters {
+                font-size: 2.6rem;
+            }
+
+            .word-main-pinyin {
+                font-size: 1.4rem;
+                margin-left: 0;
+            }
+
+            .word-alt {
+                display: inline;
+                margin-left: 0.3rem;
+                margin-top: 0;
+            }
+
+            .sense-box .definition {
+                font-size: 1.1rem;
+            }
+
             #word-detail {
                 padding: 1rem;
             }
@@ -388,7 +701,7 @@
     </style>
 </head>
 
-<body data-theme="light" data-tint="blue">
+<body>
 
     <div class="container">
 
@@ -399,24 +712,26 @@
             </header>
 
             <div class="toggles">
-
-                <div class="toggle-group">
-                    <label>Theme:</label>
-
-                    <select id="themeSelect">
-                        <option value="light">Light</option>
-                        <option value="dark">Dark</option>
-                    </select>
-
-                    <select id="tintSelect">
-                        <option value="yellow">Yellow</option>
-                        <option value="white">White</option>
-                        <option value="purple">Purple</option>
-                        <option value="green">Green</option>
-                        <option value="red">Red</option>
-                        <option value="blue" selected>Blue</option>
-                        <option value="black">Black</option>
-                    </select>
+                <!-- Theme button and its sub‑menu -->
+                <div class="toggle-group" style="position:relative;">
+                    <button id="themeButton" class="theme-button">Theme</button>
+                    <div id="themeMenu" class="theme-menu">
+                        <div class="theme-section">
+                            <div class="theme-section-title">Theme</div>
+                            <label>
+                                <input type="radio" name="mainTheme" value="light" id="mainLight">
+                                Light
+                            </label>
+                            <label>
+                                <input type="radio" name="mainTheme" value="dark" id="mainDark">
+                                Dark
+                            </label>
+                        </div>
+                        <div class="theme-section">
+                            <div class="theme-section-title">Tint</div>
+                            <div class="tint-grid" id="tintGrid"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="toggle-group">
@@ -442,7 +757,6 @@
                     <label><input type="checkbox" id="showNewHSK"> New HSK</label>
                     <label><input type="checkbox" id="showTOCFL"> TOCFL</label>
                 </div>
-
             </div>
 
             <div id="word-detail" class="card"></div>
@@ -467,78 +781,169 @@
 
         const scriptSwitch = document.getElementById("scriptSwitch");
         const pronSelect = document.getElementById("pronSelect");
-        const themeSelect = document.getElementById("themeSelect");
-        const tintSelect = document.getElementById("tintSelect");
 
         const showHSK = document.getElementById("showHSK");
         const showNewHSK = document.getElementById("showNewHSK");
         const showTOCFL = document.getElementById("showTOCFL");
 
+        // Theme / Tint elements
+        const themeButton = document.getElementById("themeButton");
+        const themeMenu = document.getElementById("themeMenu");
+        const mainLight = document.getElementById("mainLight");
+        const mainDark = document.getElementById("mainDark");
+        const tintGrid = document.getElementById("tintGrid");
+
         let currentWord = null;
         let currentSentences = [];
 
-        // ---------------- PREFS ----------------
+        // ---------------- TINT DEFINITIONS ----------------
+        const TINT_COLORS = {
+            black:   { accent:'#1f2937', accentDark:'#111827', accentSoft:'#e5e7eb', border:'#cbd5e1' },
+            blue:    { accent:'#0084d1', accentDark:'#00649f', accentSoft:'#dff4ff', border:'#c7d4e3' },
+            red:     { accent:'#e76f00', accentDark:'#b65300', accentSoft:'#ffe8da', border:'#dec8bc' },
+            purple:  { accent:'#8b3dff', accentDark:'#6a1fcf', accentSoft:'#f1e4ff', border:'#dac8f0' },
+            green:   { accent:'#00a878', accentDark:'#007a57', accentSoft:'#daf8ec', border:'#bfded1' },
+            yellow:  { accent:'#eab308', accentDark:'#ca8a04', accentSoft:'#fef9c3', border:'#e2d48b' },
+            white:   { accent:'#e2e8f0', accentDark:'#cbd5e1', accentSoft:'#f8fafc', border:'#e2e8f0' },
+        };
 
+        const TINT_NAMES = ['black','blue','red','purple','green','yellow','white'];
+        const DEFAULT_MAIN = 'light';
+        const DEFAULT_TINT = 'black';
+
+        // ---------------- PREFS ----------------
         function loadPrefs() {
             scriptSwitch.checked = localStorage.getItem("scriptPref") === "traditional";
             pronSelect.value = localStorage.getItem("pronPref") || "pinyin";
 
-            const savedTheme = localStorage.getItem("themePref") || "blue";
-            themeSelect.value = ["black", "blue", "red", "purple", "green", "gray"].includes(savedTheme)
-                ? savedTheme
-                : "blue";
+            const savedMain = localStorage.getItem("mainTheme") || DEFAULT_MAIN;
+            if (savedMain === 'dark') {
+                mainDark.checked = true;
+            } else {
+                mainLight.checked = true;
+            }
+
+            const savedTint = TINT_NAMES.includes(localStorage.getItem("tintPref"))
+                ? localStorage.getItem("tintPref")
+                : DEFAULT_TINT;
+            // set active on tint buttons (they will be built)
+            // apply theme + tint
+            applyMainTheme(savedMain === 'dark' ? 'dark' : 'light');
+            applyTint(savedTint);
 
             showHSK.checked = localStorage.getItem("showHSK") !== "false";
             showNewHSK.checked = localStorage.getItem("showNewHSK") === "true";
             showTOCFL.checked = localStorage.getItem("showTOCFL") === "true";
-
-            applyTheme(themeSelect.value);
         }
 
         function savePrefs() {
             localStorage.setItem("scriptPref", scriptSwitch.checked ? "traditional" : "simplified");
             localStorage.setItem("pronPref", pronSelect.value);
-            localStorage.setItem("themePref", themeSelect.value);
+            localStorage.setItem("mainTheme", mainLight.checked ? 'light' : 'dark');
+            localStorage.setItem("tintPref", document.documentElement.style.getPropertyValue('--tint-name') || DEFAULT_TINT);
             localStorage.setItem("showHSK", showHSK.checked);
             localStorage.setItem("showNewHSK", showNewHSK.checked);
             localStorage.setItem("showTOCFL", showTOCFL.checked);
         }
 
-        function applyTheme() {
-            document.body.dataset.theme = themeSelect.value;
-            document.body.dataset.tint = tintSelect.value;
+        function applyMainTheme(theme) {
+            document.body.dataset.theme = theme;
+            mainLight.checked = (theme === 'light');
+            mainDark.checked = (theme === 'dark');
         }
 
+        function applyTint(tintName) {
+            const colors = TINT_COLORS[tintName || DEFAULT_TINT];
+            const root = document.documentElement.style;
+            root.setProperty('--accent', colors.accent);
+            root.setProperty('--accent-dark', colors.accentDark);
+            root.setProperty('--accent-soft', colors.accentSoft);
+            root.setProperty('--border', colors.border);
+            root.setProperty('--tint-name', tintName);
+
+            // Update tint swatch active states
+            document.querySelectorAll('.tint-swatch').forEach(sw => {
+                sw.classList.toggle('active', sw.dataset.tint === tintName);
+            });
+        }
+
+        // Build tint swatches
+        function buildTintSwatches() {
+            TINT_NAMES.forEach(name => {
+                const btn = document.createElement('button');
+                btn.className = 'tint-swatch';
+                btn.dataset.tint = name;
+                btn.style.backgroundColor = TINT_COLORS[name].accent; // show accent color
+                btn.title = name.charAt(0).toUpperCase() + name.slice(1);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    applyTint(name);
+                    savePrefs();
+                    // Re-render current word if needed
+                    if (currentWord) {
+                        renderWordProfile(currentWord);
+                        if (currentSentences.length) renderSentences(currentSentences);
+                    }
+                });
+                tintGrid.appendChild(btn);
+            });
+        }
+
+        // ---------------- THEME MENU TOGGLE ----------------
+        themeButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            themeMenu.classList.toggle('open');
+        });
+
+        document.addEventListener('click', () => {
+            themeMenu.classList.remove('open');
+        });
+
+        themeMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        mainLight.addEventListener('change', () => {
+            if (mainLight.checked) {
+                applyMainTheme('light');
+                savePrefs();
+                if (currentWord) {
+                    renderWordProfile(currentWord);
+                    if (currentSentences.length) renderSentences(currentSentences);
+                }
+            }
+        });
+
+        mainDark.addEventListener('change', () => {
+            if (mainDark.checked) {
+                applyMainTheme('dark');
+                savePrefs();
+                if (currentWord) {
+                    renderWordProfile(currentWord);
+                    if (currentSentences.length) renderSentences(currentSentences);
+                }
+            }
+        });
+
+        // ---------------- OTHER TOGGLE LISTENERS ----------------
         [scriptSwitch, pronSelect, showHSK, showNewHSK, showTOCFL].forEach(el => {
             el.addEventListener("change", () => {
                 savePrefs();
-
                 const query = searchBox.value.trim();
-
                 if (query) {
                     doSearch(query);
                 } else if (currentWord) {
                     renderWordProfile(currentWord);
-                    if (currentSentences.length) {
-                        renderSentences(currentSentences);
-                    }
+                    if (currentSentences.length) renderSentences(currentSentences);
                 }
             });
         });
 
-        themeSelect.addEventListener("change", () => {
-            applyTheme(themeSelect.value);
-            savePrefs();
-        });
-        tintSelect.addEventListener("change", () => {
-            applyTheme(tintSelect.value);
-            savePrefs();
-        });
-        
+        // Initialize
+        buildTintSwatches();
         loadPrefs();
 
-        // ---------------- HELPERS ----------------
-
+        // ---------------- HELPERS (unchanged, except register filter)----------------
         function esc(value) {
             if (value === null || value === undefined) return "";
             return String(value)
@@ -556,7 +961,6 @@
             if (typeof thing === "string") {
                 const trimmed = thing.trim();
                 if (!trimmed) return [];
-
                 try {
                     const parsed = JSON.parse(trimmed);
                     if (Array.isArray(parsed)) return parsed;
@@ -566,33 +970,27 @@
                     return [trimmed];
                 }
             }
-
             return [thing];
         }
 
         function normalizeTagList(value) {
             if (!value) return [];
-
             if (Array.isArray(value)) {
                 return value.flatMap(normalizeTagList);
             }
-
             if (typeof value === "string") {
                 const trimmed = value.trim();
                 if (!trimmed) return [];
-
                 try {
                     const parsed = JSON.parse(trimmed);
                     if (Array.isArray(parsed)) return parsed.flatMap(normalizeTagList);
                     if (parsed) return [String(parsed)];
                 } catch (e) {}
-
                 return trimmed
                     .split(/[;,|]/)
                     .map(x => x.trim())
                     .filter(Boolean);
             }
-
             return [String(value)];
         }
 
@@ -615,38 +1013,22 @@
 
         function getTraditionalVariantText(word) {
             if (getScriptPref() !== "traditional") return "";
-
             const tradMap = ensureArray(word.trad_map);
             if (!tradMap.length) return "";
-
             return `(${tradMap.join("/")})`;
         }
 
         function getLevelDisplay(word) {
             const parts = [];
-
-            if (showHSK.checked && Number(word.hsk) > -1) {
-                parts.push(`HSK ${word.hsk}`);
-            }
-
-            if (showNewHSK.checked && Number(word.new_hsk) > -1) {
-                parts.push(`New HSK ${word.new_hsk}`);
-            }
-
-            if (showTOCFL.checked && Number(word.tocfl) > -1) {
-                parts.push(`TOCFL ${word.tocfl}`);
-            }
-
+            if (showHSK.checked && Number(word.hsk) > -1) parts.push(`HSK ${word.hsk}`);
+            if (showNewHSK.checked && Number(word.new_hsk) > -1) parts.push(`New HSK ${word.new_hsk}`);
+            if (showTOCFL.checked && Number(word.tocfl) > -1) parts.push(`TOCFL ${word.tocfl}`);
             return parts.join(" · ");
         }
 
         function getPronunciation(sense) {
             const selected = pronSelect.value;
-
-            if (selected === "pinyin_tw" && !sense.pinyin_tw) {
-                return sense.pinyin || "";
-            }
-
+            if (selected === "pinyin_tw" && !sense.pinyin_tw) return sense.pinyin || "";
             return sense[selected] || "";
         }
 
@@ -657,12 +1039,10 @@
                 word.freqIndex,
                 word.freq
             ];
-
             for (const value of possibleFields) {
                 const n = Number(value);
                 if (Number.isFinite(n)) return n;
             }
-
             return -Infinity;
         }
 
@@ -670,13 +1050,11 @@
             return [...items].sort((a, b) => {
                 const diff = getFrequencyValue(b) - getFrequencyValue(a);
                 if (diff !== 0) return diff;
-
                 return String(getDisplayText(a)).localeCompare(String(getDisplayText(b)), "zh-Hans-CN");
             });
         }
 
-        // ---------------- REGION TAGS ----------------
-
+        // ---------------- REGION TAGS (unchanged) ----------------
         const REGION_MAP = {
             Mainland_China: { short: "Ch", class: "r-red" },
             Taiwan: { short: "Tw", class: "r-blue" },
@@ -690,9 +1068,7 @@
         function renderRegions(sense) {
             const regions = ensureArray(sense.regions);
             if (!regions.length) return "";
-
             const title = regions.length > 1 ? "Regions" : "Region";
-
             return `
                 <div class="region-wrapper">
                     <div class="region-title">${title}</div>
@@ -700,7 +1076,6 @@
                         ${regions.map(region => {
                             const config = REGION_MAP[region];
                             if (!config) return "";
-
                             return `
                                 <span class="region-tag ${config.class}" title="${esc(region)}">
                                     ${esc(config.short)}
@@ -712,6 +1087,7 @@
             `;
         }
 
+        // ---------------- REGISTER TAGS (with neutral filter) ----------------
         function renderRegisterTags(sense) {
             const rawRegisters =
                 sense.registers ??
@@ -720,7 +1096,9 @@
                 sense.style ??
                 sense.styles;
 
-            const tags = normalizeTagList(rawRegisters);
+            let tags = normalizeTagList(rawRegisters);
+            // REMOVE tags that are exactly "neutral" (case‑insensitive)
+            tags = tags.filter(tag => tag.toLowerCase() !== 'neutral');
             if (!tags.length) return "";
 
             return `
@@ -732,15 +1110,12 @@
             `;
         }
 
-        // ---------------- SEARCH ----------------
-
+        // ---------------- SEARCH (unchanged) ----------------
         let debounceTimer;
 
         searchBox.addEventListener("input", () => {
             clearTimeout(debounceTimer);
-
             const q = searchBox.value.trim();
-
             if (!q) {
                 searchResults.innerHTML = "";
                 wordDetail.style.display = "none";
@@ -748,17 +1123,14 @@
                 currentSentences = [];
                 return;
             }
-
             debounceTimer = setTimeout(() => doSearch(q), 200);
         });
 
         async function doSearch(q) {
             if (!q) return;
-
             try {
                 const resp = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(q)}`);
                 if (!resp.ok) throw new Error("Search failed");
-
                 const data = await resp.json();
                 renderSearchResults(Array.isArray(data) ? data : [], q);
             } catch (err) {
@@ -768,13 +1140,10 @@
 
         function renderSearchResults(items, query) {
             if (!Array.isArray(items)) return;
-
             const sorted = sortByFrequencyIndexDesc(items);
-
             const exact = sorted.find(w =>
                 w.simplified === query || (w.traditional && w.traditional === query)
             );
-
             const sideItems = exact
                 ? sorted.filter(w => String(w.id) !== String(exact.id))
                 : sorted;
@@ -784,7 +1153,6 @@
                     const primary = getDisplayText(item);
                     const level = getLevelDisplay(item);
                     const id = Number(item.id);
-
                     return `
                         <li class="result-item" onclick="loadWord(${id})">
                             <div class="zh">${esc(primary)}</div>
@@ -803,21 +1171,16 @@
             }
         }
 
-        // ---------------- WORD LOAD ----------------
-
+        // ---------------- WORD LOAD (unchanged) ----------------
         async function loadWord(id) {
             wordDetail.innerHTML = `<div class="loading">Loading...</div>`;
             wordDetail.style.display = "block";
-
             try {
                 const resp = await fetch(`${API_BASE}/api/word/${id}`);
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-
                 const word = await resp.json();
-
                 currentWord = word;
                 currentSentences = [];
-
                 try {
                     renderWordProfile(word);
                     loadSentences(id);
@@ -835,19 +1198,13 @@
             try {
                 const resp = await fetch(`${API_BASE}/api/word/${id}/sentences`);
                 if (!resp.ok) return;
-
                 const sentences = await resp.json();
-
                 currentSentences = Array.isArray(sentences) ? sentences : [];
-
-                if (currentSentences.length) {
-                    renderSentences(currentSentences);
-                }
+                if (currentSentences.length) renderSentences(currentSentences);
             } catch (e) {}
         }
 
-        // ---------------- WORD RENDER ----------------
-
+        // ---------------- WORD RENDER (unchanged, uses new dynamic colors) ----------------
         function renderWordProfile(word) {
             const primary = getDisplayText(word);
             const traditionalVariants = getTraditionalVariantText(word);
@@ -905,7 +1262,6 @@
                     <div class="context-block">
                         <div class="contexts-heading">Typical contexts</div>
                 `;
-
                 contexts.forEach((ctx, idx) => {
                     html += `
                         <div class="context-item">
@@ -915,25 +1271,18 @@
                         </div>
                     `;
                 });
-
                 html += `</div>`;
             }
 
             wordDetail.innerHTML = html;
         }
 
-        // ---------------- SENTENCES ----------------
-
+        // ---------------- SENTENCES (unchanged) ----------------
         function renderSentences(sentences) {
             const groupedByContext = {};
-
             sentences.forEach(sentence => {
                 const idx = sentence.contexts_index;
-
-                if (!groupedByContext[idx]) {
-                    groupedByContext[idx] = [];
-                }
-
+                if (!groupedByContext[idx]) groupedByContext[idx] = [];
                 groupedByContext[idx].push(sentence);
             });
 
@@ -941,22 +1290,15 @@
                 const container = document.getElementById(`ctx-sentences-${idx}`);
                 if (!container) continue;
 
-                const levels = {
-                    beginner: [],
-                    intermediate: [],
-                    advanced: []
-                };
-
+                const levels = { beginner: [], intermediate: [], advanced: [] };
                 contextSentences.forEach(sentence => {
                     const complexity = Number(sentence.complexity);
-
                     if (complexity === 1) levels.beginner.push(sentence);
                     else if (complexity === 2) levels.intermediate.push(sentence);
                     else if (complexity === 3) levels.advanced.push(sentence);
                 });
 
                 let html = "";
-
                 const levelConfigs = [
                     { key: "beginner", title: "Easier" },
                     { key: "intermediate", title: "Intermediate" },
@@ -965,9 +1307,7 @@
 
                 levelConfigs.forEach(config => {
                     const arr = levels[config.key];
-
                     if (!arr.length) return;
-
                     html += `
                         <div class="sentence-group">
                             <button class="sentence-toggle" onclick="toggleSentenceGroup(this)">
@@ -979,7 +1319,6 @@
                                     const zh = getScriptPref() === "traditional"
                                         ? sentence.trad
                                         : sentence.simp;
-
                                     return `
                                         <div class="sentence-item">
                                             <div class="sentence-zh">${esc(zh || "")}</div>
@@ -991,7 +1330,6 @@
                         </div>
                     `;
                 });
-
                 container.innerHTML = html;
             }
         }
@@ -1001,17 +1339,12 @@
             group.classList.toggle("open");
         }
 
-        // ---------------- HASH ROUTING ----------------
-
+        // ---------------- HASH ROUTING (unchanged) ----------------
         window.addEventListener("load", () => {
             const hash = window.location.hash;
-
             if (hash.startsWith("#id=")) {
                 const id = parseInt(hash.split("=")[1], 10);
-
-                if (id) {
-                    loadWord(id);
-                }
+                if (id) loadWord(id);
             }
         });
     </script>
