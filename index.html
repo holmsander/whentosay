@@ -10,7 +10,7 @@
     <style>
         :root {
             /* Light theme base (default) */
-            --bg: #e3e3e3;
+            --bg: #f5f5f5;
             --card: #ffffff;
             --text: #1a1a1a;
             --border: #c7d4e3;
@@ -410,7 +410,7 @@
         .level-info {
             font-size: 0.95rem;
             font-weight: 700;
-            color: var(--accent-dark);
+            color: var(--text);
             line-height: 1.4;
             margin-top: 0;
             background: var(--accent-soft);
@@ -471,10 +471,6 @@
             color: white;
         }
 
-        .r-yellow {
-            background: #d6a100;
-            color: #0f172a;
-        }
 
         /* ================= CONTEXTS ================= */
         .context-block {
@@ -575,7 +571,7 @@
             padding: 1rem 1rem 0.6rem;
             font-size: 1rem;
             font-weight: 800;
-            color: var(--accent);
+            color: var(--text);
         }
 
         #search-results {
@@ -816,13 +812,13 @@
                 borderDark: '#2d4a6b'
             },
             red: {
-                accent: '#e76f00',
-                accentDark: '#b65300',
-                accentSoftLight: '#ffe8da',
-                accentSoftDark: '#4d2b1a',
-                borderLight: '#dec8bc',
-                borderDark: '#5e3e34'
-            },
+              accent: '#e32e2e',     
+              accentDark: '#b01b1b',     
+              accentSoftLight: '#ffeaea',
+              accentSoftDark: '#4a1a1a', 
+              borderLight: '#dec6c6', 
+              borderDark: '#5e3434'
+          },
             purple: {
                 accent: '#8b3dff',
                 accentDark: '#6a1fcf',
@@ -839,14 +835,6 @@
                 borderLight: '#bfded1',
                 borderDark: '#2f4e44'
             },
-            yellow: {
-                accent: '#eab308',
-                accentDark: '#ca8a04',
-                accentSoftLight: '#fef9c3',
-                accentSoftDark: '#4d4700',
-                borderLight: '#e2d48b',
-                borderDark: '#615c2e'
-            },
             white: {
                 accent: '#e2e8f0',
                 accentDark: '#cbd5e1',
@@ -857,7 +845,7 @@
             }
         };
 
-        const TINT_NAMES = ['black','blue','red','purple','green','yellow','white'];
+        const TINT_NAMES = ['black','blue','red','purple','green','white'];
         const DEFAULT_MAIN = 'light';
         const DEFAULT_TINT = 'black';
 
