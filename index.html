@@ -22,13 +22,13 @@
         }
 
         body[data-theme="dark"] {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #f1f5f9;
-            --border: #334155;
-            --muted: #94a3b8;
-            /* accent colors are tint‑driven and will be set by JS */
-        }
+          --bg: #1e1f22;
+          --card: #2b2d31;
+          --text: #dbdee1;
+          --muted: #949ba4;
+          /* border is set by JS per tint */
+          /* accent / accent-dark / accent-soft are set by JS per tint */
+       }
 
         * {
             box-sizing: border-box;
@@ -798,13 +798,63 @@
 
         // ---------------- TINT DEFINITIONS ----------------
         const TINT_COLORS = {
-            black:   { accent:'#1f2937', accentDark:'#111827', accentSoft:'#e5e7eb', border:'#cbd5e1' },
-            blue:    { accent:'#0084d1', accentDark:'#00649f', accentSoft:'#dff4ff', border:'#c7d4e3' },
-            red:     { accent:'#e76f00', accentDark:'#b65300', accentSoft:'#ffe8da', border:'#dec8bc' },
-            purple:  { accent:'#8b3dff', accentDark:'#6a1fcf', accentSoft:'#f1e4ff', border:'#dac8f0' },
-            green:   { accent:'#00a878', accentDark:'#007a57', accentSoft:'#daf8ec', border:'#bfded1' },
-            yellow:  { accent:'#eab308', accentDark:'#ca8a04', accentSoft:'#fef9c3', border:'#e2d48b' },
-            white:   { accent:'#e2e8f0', accentDark:'#cbd5e1', accentSoft:'#f8fafc', border:'#e2e8f0' },
+            // Each tint provides two sets: one for light, one for dark
+            black: {
+                accent: '#1f2937',
+                accentDark: '#111827',
+                accentSoftLight: '#e5e7eb',
+                accentSoftDark: '#374151',
+                borderLight: '#cbd5e1',
+                borderDark: '#4b5563'
+            },
+            blue: {
+                accent: '#0084d1',
+                accentDark: '#00649f',
+                accentSoftLight: '#dff4ff',
+                accentSoftDark: '#1e3a5f',
+                borderLight: '#c7d4e3',
+                borderDark: '#2d4a6b'
+            },
+            red: {
+                accent: '#e76f00',
+                accentDark: '#b65300',
+                accentSoftLight: '#ffe8da',
+                accentSoftDark: '#4d2b1a',
+                borderLight: '#dec8bc',
+                borderDark: '#5e3e34'
+            },
+            purple: {
+                accent: '#8b3dff',
+                accentDark: '#6a1fcf',
+                accentSoftLight: '#f1e4ff',
+                accentSoftDark: '#31204d',
+                borderLight: '#dac8f0',
+                borderDark: '#4a3a5e'
+            },
+            green: {
+                accent: '#00a878',
+                accentDark: '#007a57',
+                accentSoftLight: '#daf8ec',
+                accentSoftDark: '#1a3d34',
+                borderLight: '#bfded1',
+                borderDark: '#2f4e44'
+            },
+            yellow: {
+                accent: '#eab308',
+                accentDark: '#ca8a04',
+                accentSoftLight: '#fef9c3',
+                accentSoftDark: '#4d4700',
+                borderLight: '#e2d48b',
+                borderDark: '#615c2e'
+            },
+            white: {
+                accent: '#e2e8f0',
+                accentDark: '#cbd5e1',
+                accentSoftLight: '#f8fafc',
+                accentSoftDark: '#2d3748',
+                borderLight: '#e2e8f0',
+                borderDark: '#4a5568'
+            }
         };
 
         const TINT_NAMES = ['black','blue','red','purple','green','yellow','white'];
@@ -826,8 +876,8 @@
             const savedTint = TINT_NAMES.includes(localStorage.getItem("tintPref"))
                 ? localStorage.getItem("tintPref")
                 : DEFAULT_TINT;
-            // set active on tint buttons (they will be built)
-            // apply theme + tint
+
+            // Apply theme first, then tint (order matters because applyTint reads the theme)
             applyMainTheme(savedMain === 'dark' ? 'dark' : 'light');
             applyTint(savedTint);
 
@@ -835,32 +885,40 @@
             showNewHSK.checked = localStorage.getItem("showNewHSK") === "true";
             showTOCFL.checked = localStorage.getItem("showTOCFL") === "true";
         }
-
-        function savePrefs() {
-            localStorage.setItem("scriptPref", scriptSwitch.checked ? "traditional" : "simplified");
-            localStorage.setItem("pronPref", pronSelect.value);
-            localStorage.setItem("mainTheme", mainLight.checked ? 'light' : 'dark');
-            localStorage.setItem("tintPref", document.documentElement.style.getPropertyValue('--tint-name') || DEFAULT_TINT);
-            localStorage.setItem("showHSK", showHSK.checked);
-            localStorage.setItem("showNewHSK", showNewHSK.checked);
-            localStorage.setItem("showTOCFL", showTOCFL.checked);
-        }
+       function savePrefs() {
+          localStorage.setItem("scriptPref", scriptSwitch.checked ? "traditional" : "simplified");
+          localStorage.setItem("pronPref", pronSelect.value);
+          localStorage.setItem("mainTheme", mainLight.checked ? 'light' : 'dark');
+          localStorage.setItem("tintPref", document.documentElement.style.getPropertyValue('--tint-name') || DEFAULT_TINT);
+          localStorage.setItem("showHSK", showHSK.checked);
+          localStorage.setItem("showNewHSK", showNewHSK.checked);
+          localStorage.setItem("showTOCFL", showTOCFL.checked);
+      }
 
         function applyMainTheme(theme) {
             document.body.dataset.theme = theme;
             mainLight.checked = (theme === 'light');
             mainDark.checked = (theme === 'dark');
+            
+            // Re-apply the current tint to pick up light/dark specific colors
+            const currentTint = document.documentElement.style.getPropertyValue('--tint-name') || DEFAULT_TINT;
+            applyTint(currentTint);
         }
 
         function applyTint(tintName) {
             const colors = TINT_COLORS[tintName || DEFAULT_TINT];
+            const isDark = document.body.dataset.theme === 'dark';
             const root = document.documentElement.style;
+            
+            // Always the same accent & accent-dark (you can make them theme‑based later if you wish)
             root.setProperty('--accent', colors.accent);
             root.setProperty('--accent-dark', colors.accentDark);
-            root.setProperty('--accent-soft', colors.accentSoft);
-            root.setProperty('--border', colors.border);
+            
+            // Different soft background & border depending on theme
+            root.setProperty('--accent-soft', isDark ? colors.accentSoftDark : colors.accentSoftLight);
+            root.setProperty('--border', isDark ? colors.borderDark : colors.borderLight);
             root.setProperty('--tint-name', tintName);
-
+            
             // Update tint swatch active states
             document.querySelectorAll('.tint-swatch').forEach(sw => {
                 sw.classList.toggle('active', sw.dataset.tint === tintName);
