@@ -475,43 +475,6 @@
             padding: 0.65rem 0.85rem;
         }
 
-        /* ================= REGIONS (sense box) ================= */
-        .region-wrapper {
-            min-width: 110px;
-            text-align: right;
-            flex-shrink: 0;
-        }
-
-        .region-title {
-            font-size: 0.68rem;
-            color: var(--muted);
-            margin-bottom: 0.35rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            font-weight: 600;
-        }
-
-        .region-tags {
-            display: flex;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 0.3rem;
-        }
-
-        .region-tag {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 30px;
-            height: 22px;
-            padding: 0 0.45rem;
-            border-radius: 999px;
-            color: white;
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-        }
-
         .r-red {
             background: #b91c1c;
             color: white;
@@ -701,9 +664,6 @@
                 grid-row: auto;
             }
 
-            .region-wrapper {
-                min-width: auto;
-            }
         }
 
         @media (max-width: 760px) {
@@ -723,14 +683,6 @@
                 flex-direction: column;
             }
 
-            .region-wrapper {
-                text-align: left;
-                margin-top: 0.6rem;
-            }
-
-            .region-tags {
-                justify-content: flex-start;
-            }
 
             .word-characters {
                 font-size: 2.6rem;
@@ -1172,27 +1124,7 @@
             return config ? config.class : "r-generic";
         }
 
-        function renderRegions(sense) {
-            // *** FIXED: use "region" (singular) ***
-            const regions = ensureArray(sense.region);
-            if (!regions.length) return "";
-            const title = regions.length > 1 ? "Regions" : "Region";
-            return `
-                <div class="region-wrapper">
-                    <div class="region-title">${title}</div>
-                    <div class="region-tags">
-                        ${regions.map(region => {
-                            return `
-                                <span class="region-tag ${regionClass(region)}" title="${esc(region)}">
-                                    ${esc(regionShort(region))}
-                                </span>
-                            `;
-                        }).join("")}
-                    </div>
-                </div>
-            `;
-        }
-
+        
         // ---------------- REGISTER TAGS (with neutral filter) ----------------
         function renderRegisterTags(sense) {
             const rawRegisters =
@@ -1421,7 +1353,6 @@
                                 <div class="definition">${esc(sense.definition || "")}</div>
                                 ${renderRegisterTags(sense)}
                             </div>
-                            ${renderRegions(sense)}
                         </div>
                     </div>
                 `;
