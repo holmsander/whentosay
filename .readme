@@ -1,0 +1,9 @@
+How freq ranks where made:
+-First having Beijing University of Foreign language corpus
+-Extract frequency list of words used on weibo (meaning higher frequency leaning towards less formal)
+-frequency rank is given a certain word (taking account test volume per category)
+Top words ranked 1-500 get tag 10, 500-1500 tag 9 .... dubbel kolla sen
+-Seperately from this i let deepseek v4 flash grade each words frequency from 1 to 6 based on some
+special rule set (to make it consistent)
+-So there is 2 digits, one 1-10, one 1-6. 1-10 digit is multiplied by 0.6 and then they are put into a math formula weiging llm's result slightly heavier. Reason 1, dataset seem to favor very written words, naturally since weibo is mostly written. Second is llm is newer and has a very good understanding of the language.
+- This is the frequency rank given to a certain word.

@@ -22,13 +22,13 @@
         }
 
         body[data-theme="dark"] {
-          --bg: #1e1f22;
-          --card: #2b2d31;
-          --text: #dbdee1;
-          --muted: #949ba4;
-          /* border is set by JS per tint */
-          /* accent / accent-dark / accent-soft are set by JS per tint */
-       }
+            --bg: #1e1f22;
+            --card: #2b2d31;
+            --text: #dbdee1;
+            --muted: #949ba4;
+            /* border is set by JS per tint */
+            /* accent / accent-dark / accent-soft are set by JS per tint */
+        }
 
         * {
             box-sizing: border-box;
@@ -355,11 +355,19 @@
             min-width: 0;
         }
 
+        .sense-index {
+            font-weight: 700;
+            margin-right: 0.35em;
+            color: var(--muted);
+            display: inline;
+        }
+
         .sense-box .definition {
             font-size: 1.3rem;
             line-height: 1.45;
             color: var(--text);
             font-weight: 500;
+            display: inline;
         }
 
         .register-tags {
@@ -382,8 +390,8 @@
             font-weight: 700;
         }
 
-        /* ---------- META COLUMN ---------- */
-        .usage-note-box {
+        /* ---------- META COLUMN (new three‑section card) ---------- */
+        .meta-card {
             background: var(--accent-soft);
             border: 1px solid var(--border);
             border-radius: 14px;
@@ -391,20 +399,69 @@
             margin-bottom: 0.8rem;
         }
 
-        .usage-note-title {
-            color: var(--text);
+        .meta-section {
+            margin-bottom: 0.9rem;
+        }
+
+        .meta-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .meta-title {
             font-size: 0.8rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.4rem;
+            color: var(--text);
         }
 
-        .usage-note-text {
+        .meta-text {
             font-size: 1rem;
-            line-height: 1.7;
+            line-height: 1.6;
             color: var(--text);
             font-weight: 400;
+        }
+
+        .meta-region-tag {
+            display: inline-block;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.1rem 0.4rem;
+            margin-right: 0.3rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* frequency bar */
+        .freq-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .freq-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: var(--card);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .freq-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .freq-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            min-width: 2.5em;
+            text-align: right;
         }
 
         .level-info {
@@ -419,7 +476,7 @@
             padding: 0.65rem 0.85rem;
         }
 
-        /* ================= REGIONS ================= */
+        /* ================= REGIONS (sense box) ================= */
         .region-wrapper {
             min-width: 110px;
             text-align: right;
@@ -1250,7 +1307,7 @@
             } catch (e) {}
         }
 
-        // ---------------- WORD RENDER (unchanged, uses new dynamic colors) ----------------
+        // ---------------- WORD RENDER (updated meta & sense numbering) ----------------
         function renderWordProfile(word) {
             const primary = getDisplayText(word);
             const traditionalVariants = getTraditionalVariantText(word);
@@ -1258,7 +1315,7 @@
             const senses = ensureArray(word.senses);
             const contexts = ensureArray(word.contexts);
             const mainPinyin = senses.length ? getPronunciation(senses[0]) : "";
-            const hasMeta = Boolean(word.usage_note || level);
+            const hasMeta = Boolean(word.usage_note || level || ensureArray(word.senses).some(s => ensureArray(s.regions).length));
 
             let html = `
                 <div class="word-profile-grid ${hasMeta ? "" : "no-meta"}">
@@ -1272,26 +1329,94 @@
             `;
 
             if (hasMeta) {
+                // ----- Build the new three‑section meta card -----
+                const usageNoteHtml = word.usage_note ? `
+                    <div class="meta-section">
+                        <div class="meta-title">Usage note</div>
+                        <div class="meta-text">${esc(word.usage_note)}</div>
+                    </div>
+                ` : '';
+
+                // Region logic
+                const regionToSensesMap = new Map();
+                senses.forEach((sense, idx) => {
+                    const regions = ensureArray(sense.regions);
+                    regions.forEach(region => {
+                        if (!regionToSensesMap.has(region)) regionToSensesMap.set(region, new Set());
+                        regionToSensesMap.get(region).add(idx + 1);
+                    });
+                });
+
+                // Determine if numbers are needed (regions differ across senses)
+                const senseRegionSets = senses.map(s => {
+                    const r = ensureArray(s.regions).sort().join(',');
+                    return r;
+                }).filter(r => r.length > 0);
+                const allSame = senseRegionSets.length <= 1 || new Set(senseRegionSets).size === 1;
+                const showNumbers = !allSame;   // if they differ, show sense numbers
+
+                let regionHtml = '';
+                if (regionToSensesMap.size > 0) {
+                    // consistent order based on REGION_MAP keys
+                    const ordered = Array.from(regionToSensesMap.keys());
+                    regionHtml = ordered.map(region => {
+                        const config = REGION_MAP[region];
+                        const short = config ? config.short : region;
+                        const indices = [...regionToSensesMap.get(region)].sort((a, b) => a - b);
+                        const label = showNumbers ? `${short} (${indices.join(',')})` : short;
+                        return `<span class="meta-region-tag">${esc(label)}</span>`;
+                    }).join('');
+                } else {
+                    regionHtml = '<span style="color:var(--muted);">None</span>';
+                }
+
+                // Frequency bar
+                const freqValue = getFrequencyValue(word);
+                let freqHtml = '';
+                if (Number.isFinite(freqValue)) {
+                    // Choose a reasonable maximum for the bar (you can tweak this value)
+                    const maxFreq = 1000;
+                    const percent = Math.min(100, Math.max(0, (freqValue / maxFreq) * 100));
+                    const hue = percent * 1.2;   // 0% → red (0), 50% → yellow (60), 100% → green (120)
+                    const fillColor = `hsl(${hue}, 100%, 50%)`;
+                    freqHtml = `
+                        <div class="freq-container">
+                            <div class="freq-bar-bg">
+                                <div class="freq-bar-fill" style="width:${percent}%; background:${fillColor};"></div>
+                            </div>
+                            <span class="freq-value">${freqValue}</span>
+                        </div>
+                    `;
+                } else {
+                    freqHtml = '<span style="color:var(--muted);">N/A</span>';
+                }
+
                 html += `
                     <div class="meta-column">
-                        ${word.usage_note ? `
-                            <div class="usage-note-box">
-                                <div class="usage-note-title">Usage note</div>
-                                <div class="usage-note-text">${esc(word.usage_note)}</div>
+                        <div class="meta-card">
+                            ${usageNoteHtml}
+                            <div class="meta-section">
+                                <div class="meta-title">Regions</div>
+                                <div class="meta-text">${regionHtml}</div>
                             </div>
-                        ` : ""}
-                        ${level ? `<div class="level-info">${esc(level)}</div>` : ""}
+                            <div class="meta-section">
+                                <div class="meta-title">Frequency</div>
+                                ${freqHtml}
+                            </div>
+                        </div>
+                        ${level ? `<div class="level-info">${esc(level)}</div>` : ''}
                     </div>
                 `;
             }
 
             html += `<div class="senses-column">`;
 
-            senses.forEach(sense => {
+            senses.forEach((sense, idx) => {
                 html += `
                     <div class="sense-box">
                         <div class="sense-box-top">
                             <div class="sense-box-content">
+                                <span class="sense-index">${idx + 1}.</span>
                                 <div class="definition">${esc(sense.definition || "")}</div>
                                 ${renderRegisterTags(sense)}
                             </div>
