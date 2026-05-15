@@ -297,7 +297,6 @@
             font-size: 3.2rem;
             font-weight: 800;
             line-height: 1.2;
-            /* use text color, no hardcode */
             color: var(--text);
         }
 
@@ -528,6 +527,11 @@
             color: white;
         }
 
+        .r-generic {
+            background: var(--accent-soft);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
 
         /* ================= CONTEXTS ================= */
         .context-block {
@@ -851,7 +855,6 @@
 
         // ---------------- TINT DEFINITIONS ----------------
         const TINT_COLORS = {
-            // Each tint provides two sets: one for light, one for dark
             black: {
                 accent: '#1f2937',
                 accentDark: '#111827',
@@ -869,13 +872,13 @@
                 borderDark: '#2d4a6b'
             },
             red: {
-              accent: '#e32e2e',     
-              accentDark: '#b01b1b',     
-              accentSoftLight: '#ffeaea',
-              accentSoftDark: '#4a1a1a', 
-              borderLight: '#dec6c6', 
-              borderDark: '#5e3434'
-          },
+                accent: '#e32e2e',
+                accentDark: '#b01b1b',
+                accentSoftLight: '#ffeaea',
+                accentSoftDark: '#4a1a1a',
+                borderLight: '#dec6c6',
+                borderDark: '#5e3434'
+            },
             purple: {
                 accent: '#8b3dff',
                 accentDark: '#6a1fcf',
@@ -902,7 +905,7 @@
             }
         };
 
-        const TINT_NAMES = ['black','blue','red','purple','green','white'];
+        const TINT_NAMES = ['black', 'blue', 'red', 'purple', 'green', 'white'];
         const DEFAULT_MAIN = 'light';
         const DEFAULT_TINT = 'black';
 
@@ -922,7 +925,6 @@
                 ? localStorage.getItem("tintPref")
                 : DEFAULT_TINT;
 
-            // Apply theme first, then tint (order matters because applyTint reads the theme)
             applyMainTheme(savedMain === 'dark' ? 'dark' : 'light');
             applyTint(savedTint);
 
@@ -930,22 +932,22 @@
             showNewHSK.checked = localStorage.getItem("showNewHSK") === "true";
             showTOCFL.checked = localStorage.getItem("showTOCFL") === "true";
         }
-       function savePrefs() {
-          localStorage.setItem("scriptPref", scriptSwitch.checked ? "traditional" : "simplified");
-          localStorage.setItem("pronPref", pronSelect.value);
-          localStorage.setItem("mainTheme", mainLight.checked ? 'light' : 'dark');
-          localStorage.setItem("tintPref", document.documentElement.style.getPropertyValue('--tint-name') || DEFAULT_TINT);
-          localStorage.setItem("showHSK", showHSK.checked);
-          localStorage.setItem("showNewHSK", showNewHSK.checked);
-          localStorage.setItem("showTOCFL", showTOCFL.checked);
-      }
+
+        function savePrefs() {
+            localStorage.setItem("scriptPref", scriptSwitch.checked ? "traditional" : "simplified");
+            localStorage.setItem("pronPref", pronSelect.value);
+            localStorage.setItem("mainTheme", mainLight.checked ? 'light' : 'dark');
+            localStorage.setItem("tintPref", document.documentElement.style.getPropertyValue('--tint-name') || DEFAULT_TINT);
+            localStorage.setItem("showHSK", showHSK.checked);
+            localStorage.setItem("showNewHSK", showNewHSK.checked);
+            localStorage.setItem("showTOCFL", showTOCFL.checked);
+        }
 
         function applyMainTheme(theme) {
             document.body.dataset.theme = theme;
             mainLight.checked = (theme === 'light');
             mainDark.checked = (theme === 'dark');
-            
-            // Re-apply the current tint to pick up light/dark specific colors
+
             const currentTint = document.documentElement.style.getPropertyValue('--tint-name') || DEFAULT_TINT;
             applyTint(currentTint);
         }
@@ -954,35 +956,29 @@
             const colors = TINT_COLORS[tintName || DEFAULT_TINT];
             const isDark = document.body.dataset.theme === 'dark';
             const root = document.documentElement.style;
-            
-            // Always the same accent & accent-dark (you can make them theme‑based later if you wish)
+
             root.setProperty('--accent', colors.accent);
             root.setProperty('--accent-dark', colors.accentDark);
-            
-            // Different soft background & border depending on theme
             root.setProperty('--accent-soft', isDark ? colors.accentSoftDark : colors.accentSoftLight);
             root.setProperty('--border', isDark ? colors.borderDark : colors.borderLight);
             root.setProperty('--tint-name', tintName);
-            
-            // Update tint swatch active states
+
             document.querySelectorAll('.tint-swatch').forEach(sw => {
                 sw.classList.toggle('active', sw.dataset.tint === tintName);
             });
         }
 
-        // Build tint swatches
         function buildTintSwatches() {
             TINT_NAMES.forEach(name => {
                 const btn = document.createElement('button');
                 btn.className = 'tint-swatch';
                 btn.dataset.tint = name;
-                btn.style.backgroundColor = TINT_COLORS[name].accent; // show accent color
+                btn.style.backgroundColor = TINT_COLORS[name].accent;
                 btn.title = name.charAt(0).toUpperCase() + name.slice(1);
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     applyTint(name);
                     savePrefs();
-                    // Re-render current word if needed
                     if (currentWord) {
                         renderWordProfile(currentWord);
                         if (currentSentences.length) renderSentences(currentSentences);
@@ -1028,7 +1024,6 @@
             }
         });
 
-        // ---------------- OTHER TOGGLE LISTENERS ----------------
         [scriptSwitch, pronSelect, showHSK, showNewHSK, showTOCFL].forEach(el => {
             el.addEventListener("change", () => {
                 savePrefs();
@@ -1042,11 +1037,10 @@
             });
         });
 
-        // Initialize
         buildTintSwatches();
         loadPrefs();
 
-        // ---------------- HELPERS (unchanged, except register filter)----------------
+        // ---------------- HELPERS ----------------
         function esc(value) {
             if (value === null || value === undefined) return "";
             return String(value)
@@ -1157,7 +1151,7 @@
             });
         }
 
-        // ---------------- REGION TAGS (unchanged) ----------------
+        // ---------------- REGION RENDERING (UPDATED) ----------------
         const REGION_MAP = {
             Mainland_China: { short: "Ch", class: "r-red" },
             Taiwan: { short: "Tw", class: "r-blue" },
@@ -1168,8 +1162,19 @@
             South_China: { short: "SC", class: "r-red" }
         };
 
+        function regionShort(regionName) {
+            const config = REGION_MAP[regionName];
+            return config ? config.short : regionName;
+        }
+
+        function regionClass(regionName) {
+            const config = REGION_MAP[regionName];
+            return config ? config.class : "r-generic";
+        }
+
         function renderRegions(sense) {
-            const regions = ensureArray(sense.regions);
+            // *** FIXED: use "region" (singular) ***
+            const regions = ensureArray(sense.region);
             if (!regions.length) return "";
             const title = regions.length > 1 ? "Regions" : "Region";
             return `
@@ -1177,11 +1182,9 @@
                     <div class="region-title">${title}</div>
                     <div class="region-tags">
                         ${regions.map(region => {
-                            const config = REGION_MAP[region];
-                            if (!config) return "";
                             return `
-                                <span class="region-tag ${config.class}" title="${esc(region)}">
-                                    ${esc(config.short)}
+                                <span class="region-tag ${regionClass(region)}" title="${esc(region)}">
+                                    ${esc(regionShort(region))}
                                 </span>
                             `;
                         }).join("")}
@@ -1200,7 +1203,6 @@
                 sense.styles;
 
             let tags = normalizeTagList(rawRegisters);
-            // REMOVE tags that are exactly "neutral" (case‑insensitive)
             tags = tags.filter(tag => tag.toLowerCase() !== 'neutral');
             if (!tags.length) return "";
 
@@ -1274,7 +1276,7 @@
             }
         }
 
-        // ---------------- WORD LOAD (unchanged) ----------------
+        // ---------------- WORD LOAD ----------------
         async function loadWord(id) {
             wordDetail.innerHTML = `<div class="loading">Loading...</div>`;
             wordDetail.style.display = "block";
@@ -1307,7 +1309,7 @@
             } catch (e) {}
         }
 
-        // ---------------- WORD RENDER (updated meta & sense numbering) ----------------
+        // ---------------- WORD RENDER (UPDATED META & FREQ BAR) ----------------
         function renderWordProfile(word) {
             const primary = getDisplayText(word);
             const traditionalVariants = getTraditionalVariantText(word);
@@ -1315,7 +1317,10 @@
             const senses = ensureArray(word.senses);
             const contexts = ensureArray(word.contexts);
             const mainPinyin = senses.length ? getPronunciation(senses[0]) : "";
-            const hasMeta = Boolean(word.usage_note || level || ensureArray(word.senses).some(s => ensureArray(s.regions).length));
+
+            // Check if we have any meta data at all
+            const hasRegions = senses.some(s => ensureArray(s.region).length > 0);
+            const hasMeta = Boolean(word.usage_note || level || hasRegions);
 
             let html = `
                 <div class="word-profile-grid ${hasMeta ? "" : "no-meta"}">
@@ -1337,31 +1342,28 @@
                     </div>
                 ` : '';
 
-                // Region logic
+                // Region logic (using singular "region")
                 const regionToSensesMap = new Map();
                 senses.forEach((sense, idx) => {
-                    const regions = ensureArray(sense.regions);
+                    const regions = ensureArray(sense.region);
                     regions.forEach(region => {
                         if (!regionToSensesMap.has(region)) regionToSensesMap.set(region, new Set());
                         regionToSensesMap.get(region).add(idx + 1);
                     });
                 });
 
-                // Determine if numbers are needed (regions differ across senses)
                 const senseRegionSets = senses.map(s => {
-                    const r = ensureArray(s.regions).sort().join(',');
+                    const r = ensureArray(s.region).sort().join(',');
                     return r;
                 }).filter(r => r.length > 0);
                 const allSame = senseRegionSets.length <= 1 || new Set(senseRegionSets).size === 1;
-                const showNumbers = !allSame;   // if they differ, show sense numbers
+                const showNumbers = !allSame;
 
                 let regionHtml = '';
                 if (regionToSensesMap.size > 0) {
-                    // consistent order based on REGION_MAP keys
                     const ordered = Array.from(regionToSensesMap.keys());
                     regionHtml = ordered.map(region => {
-                        const config = REGION_MAP[region];
-                        const short = config ? config.short : region;
+                        const short = regionShort(region);
                         const indices = [...regionToSensesMap.get(region)].sort((a, b) => a - b);
                         const label = showNumbers ? `${short} (${indices.join(',')})` : short;
                         return `<span class="meta-region-tag">${esc(label)}</span>`;
@@ -1370,19 +1372,18 @@
                     regionHtml = '<span style="color:var(--muted);">None</span>';
                 }
 
-                // Frequency bar
+                // Frequency bar (logarithmic scale, red–yellow–green)
                 const freqValue = getFrequencyValue(word);
                 let freqHtml = '';
-                if (Number.isFinite(freqValue)) {
-                    // Choose a reasonable maximum for the bar (you can tweak this value)
-                    const maxFreq = 1000;
-                    const percent = Math.min(100, Math.max(0, (freqValue / maxFreq) * 100));
-                    const hue = percent * 1.2;   // 0% → red (0), 50% → yellow (60), 100% → green (120)
+                if (Number.isFinite(freqValue) && freqValue > 0) {
+                    // Logarithmic scale: width = log10(value+1) * 18.5
+                    const widthPercent = Math.min(100, Math.log10(freqValue + 1) * 18.5);
+                    const hue = widthPercent * 1.2;   // 0 → red, 60 → yellow, 120 → green
                     const fillColor = `hsl(${hue}, 100%, 50%)`;
                     freqHtml = `
                         <div class="freq-container">
                             <div class="freq-bar-bg">
-                                <div class="freq-bar-fill" style="width:${percent}%; background:${fillColor};"></div>
+                                <div class="freq-bar-fill" style="width:${widthPercent}%; background:${fillColor};"></div>
                             </div>
                             <span class="freq-value">${freqValue}</span>
                         </div>
@@ -1510,7 +1511,7 @@
             group.classList.toggle("open");
         }
 
-        // ---------------- HASH ROUTING (unchanged) ----------------
+        // ---------------- HASH ROUTING ----------------
         window.addEventListener("load", () => {
             const hash = window.location.hash;
             if (hash.startsWith("#id=")) {
