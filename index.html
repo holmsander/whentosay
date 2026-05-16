@@ -413,6 +413,9 @@
             letter-spacing: 0.06em;
             margin-bottom: 0.4rem;
             color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
         }
 
         .meta-text {
@@ -494,6 +497,51 @@
             background: var(--accent-soft);
             color: var(--text);
             border: 1px solid var(--border);
+        }
+
+        /* ---------- HELP ICON & TOOLTIP ---------- */
+        .help-icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            color: var(--text);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: help;
+            border: 1px solid var(--border);
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .help-icon .tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 400;
+            white-space: nowrap;
+            color: var(--text);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 20;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+        }
+
+        .help-icon:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
         }
 
         /* ================= CONTEXTS ================= */
@@ -1105,14 +1153,16 @@
 
         // ---------------- REGION RENDERING (UPDATED) ----------------
         const REGION_MAP = {
-            Mainland_China: { short: "Ch", class: "r-red" },
-            Taiwan: { short: "Tw", class: "r-blue" },
-            Hong_Kong_Macau: { short: "HK", class: "r-black" },
-            Singapore_Malaysia: { short: "SM", class: "r-yellow" },
-            Sichuan_Chongqing: { short: "Si", class: "r-yellow" },
-            North_China: { short: "NC", class: "r-red" },
-            South_China: { short: "SC", class: "r-red" }
+            Universal: { short: "Used in all regions", class: "r-red" },
+            Mainland_China: { short: "China", class: "r-red" },
+            Taiwan: { short: "Tawian", class: "r-blue" },
+            Hong_Kong_Macau: { short: "Hong Kong / Macau", class: "r-black" },
+            Singapore_Malaysia: { short: "Singapore / Malaysia", class: "r-yellow" },
+            Sichuan_Chongqing: { short: "Sichuan", class: "r-yellow" },
+            North_China: { short: "North China", class: "r-red" },
+            South_China: { short: "South China", class: "r-red" }
         };
+
 
         function regionShort(regionName) {
             const config = REGION_MAP[regionName];
@@ -1304,18 +1354,22 @@
                     regionHtml = '<span style="color:var(--muted);">None</span>';
                 }
 
-                // Frequency bar (logarithmic scale, red–yellow–green)
+                // Frequency bar (linear 1–6 scale with custom colors)
                 const freqValue = getFrequencyValue(word);
                 let freqHtml = '';
-                if (Number.isFinite(freqValue) && freqValue > 0) {
-                    // Logarithmic scale: width = log10(value+1) * 18.5
-                    const widthPercent = Math.min(100, Math.log10(freqValue + 1) * 18.5);
-                    const hue = widthPercent * 1.2;   // 0 → red, 60 → yellow, 120 → green
-                    const fillColor = `hsl(${hue}, 100%, 50%)`;
+                if (Number.isFinite(freqValue) && freqValue >= 1 && freqValue <= 6) {
+                    const percent = (freqValue / 6) * 100;
+                    let color;
+                    if (freqValue >= 6) color = '#006400';        // dark green
+                    else if (freqValue >= 5) color = '#9ACD32';   // yellowgreen
+                    else if (freqValue >= 4) color = '#FFD700';   // gold
+                    else if (freqValue >= 3) color = '#FFA500';   // orange
+                    else if (freqValue >= 2) color = '#FF0000';   // red
+                    else color = '#8B0000';                         // dark red (black red)
                     freqHtml = `
                         <div class="freq-container">
                             <div class="freq-bar-bg">
-                                <div class="freq-bar-fill" style="width:${widthPercent}%; background:${fillColor};"></div>
+                                <div class="freq-bar-fill" style="width:${percent}%; background:${color};"></div>
                             </div>
                             <span class="freq-value">${freqValue}</span>
                         </div>
@@ -1324,16 +1378,27 @@
                     freqHtml = '<span style="color:var(--muted);">N/A</span>';
                 }
 
+                // --- Question mark tooltips for Regions and Frequency ---
                 html += `
                     <div class="meta-column">
                         <div class="meta-card">
                             ${usageNoteHtml}
                             <div class="meta-section">
-                                <div class="meta-title">Regions</div>
+                                <div class="meta-title">
+                                    <span>Regions</span>
+                                    <span class="help-icon">?
+                                        <div class="tooltip">The regions where this word is commonly used.</div>
+                                    </span>
+                                </div>
                                 <div class="meta-text">${regionHtml}</div>
                             </div>
                             <div class="meta-section">
-                                <div class="meta-title">Frequency</div>
+                                <div class="meta-title">
+                                    <span>Frequency</span>
+                                    <span class="help-icon">?
+                                        <div class="tooltip">Frequency rank from 1 (very rare) to 6 (very common).</div>
+                                    </span>
+                                </div>
                                 ${freqHtml}
                             </div>
                         </div>
