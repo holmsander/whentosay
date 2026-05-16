@@ -338,7 +338,7 @@
             background: transparent;
             border: 1px solid transparent;
             border-radius: 14px;
-            padding: 1rem 1.1rem;
+            padding: 0.6rem 0.7rem;
             transition: 0.15s;
         }
 
@@ -447,7 +447,7 @@
 
         .freq-bar-bg {
             flex: 1;
-            height: 8px;
+            height: 14px;
             background: var(--card);
             border-radius: 4px;
             overflow: hidden;
@@ -1405,7 +1405,6 @@
                             <div class="freq-bar-bg">
                                 <div class="freq-bar-fill" style="width:${percent}%; background:${color};"></div>
                             </div>
-                            <span class="freq-value">${freqValue}</span>
                         </div>
                     `;
                 } else {
@@ -1417,7 +1416,13 @@
                     <div class="meta-column">
                         <div class="meta-card">
                             <span class="help-icon meta-help">?
-                                <div class="tooltip">Regions where this word is used and its frequency rank (1 = very rare, 6 = very common).</div>
+                                <div class="tooltip">
+                                A word can belong to a region and still be understood by people outside the region!
+                                But the opposite is also much more common for words belonging to a certain region.
+
+                                For deeper explanations on how the frequency was determined see here:
+                                <a href="rankexplanation.html">click me!</a>.
+                                </div>
                             </span>
                             ${usageNoteHtml}
                             <div class="meta-section">

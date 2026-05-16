@@ -22,7 +22,8 @@ special rule set (to make it very consistent)
 Reason 1: Dataset seem to favor written language, this makes sense since weibo is mostly written. So might giva a word, thats not needed for fluency, rank 9 or 10, which is not helpful. Reason 2: llm seem to be very good at assesing ranks out of the few hundred random checks I did. However for some very literary words llm seemed to grade slightly to high, and dataset seemed to be more accurate for these words. That is why a mix is chosen
 
 To validate the frequency all the given ranks was compared to official mandarin testing systems vocabulary lists. Below are the results from these tests:
-This "HSK Level 1: [0.0, 0.0, 4.0, 4.5, 37.2, 54.3]" means: procentual hsk 1 vocabulary distribution for rank 1 to rank 6, where rank 6 is most common.
+"HSK Level 1: [0.0, 0.0, 4.0, 4.5, 37.2, 54.3]" means: procentual distribution of hsk 1 vocabulary for rank 1 at index 0, and rank 6 at index 5, where rank 6 is for most common words. SO in above example 54.3% of hsk 1 vocabulary is found within the words given rank 6.
+
 === HSK ===
   Level 1: [0.0, 0.0, 4.0, 4.5, 37.2, 54.3]
   Level 2: [0.0, 0.0, 1.4, 8.9, 57.9, 31.8]
@@ -46,7 +47,3 @@ This "HSK Level 1: [0.0, 0.0, 4.0, 4.5, 37.2, 54.3]" means: procentual hsk 1 voc
   Level 3: [0.0, 0.1, 5.6, 45.5, 44.0, 4.8]
   Level 4: [0.0, 0.2, 16.9, 59.1, 22.8, 1.0]
   Level 5: [0.0, 2.6, 47.5, 42.7, 7.0, 0.2]
-
-  Definition of ranks:
-  6: Essential for all learners
-  5: 
