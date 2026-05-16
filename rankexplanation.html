@@ -1,49 +1,405 @@
-How freq ranks where made:
--First having Beijing University of Foreign language corpus
--Extract frequency list of words used on weibo (meaning higher frequency leaning towards less formal)
--frequency rank is given a certain word (taking account test volume per category)
-According to these rules words a given rank:
-1-300->10
-300-1000->9
-1000-3000->8
-3000-6000->7
-6000-10000->6
-10000-15000->5
-15000-21000->4
-21000-32000->3
-30000-45000->2
-45000 and above ->1
--1->0 (Not meaning very rare, just that word lists used by study couldnt identify words so split them up rather than count them).
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandarin Frequency Ranking Methodology</title>
 
--Seperately from this i let deepseek v4 flash grade each words frequency from 1 to 6 based on some
-special rule set (to make it very consistent)
+  <style>
+    :root {
+      --bg: #f3f0ea;
+      --card: #faf8f4;
+      --text: #2f2f2f;
+      --muted: #6d6a66;
+      --accent: #6c7a89;
+      --border: #d7d2ca;
+      --table-head: #e7e2d9;
+      --shadow: rgba(0,0,0,0.06);
+    }
 
--Ranks inserted into a math formula. Fomula weighing llm's result slightly heavier.
-Reason 1: Dataset seem to favor written language, this makes sense since weibo is mostly written. So might giva a word, thats not needed for fluency, rank 9 or 10, which is not helpful. Reason 2: llm seem to be very good at assesing ranks out of the few hundred random checks I did. However for some very literary words llm seemed to grade slightly to high, and dataset seemed to be more accurate for these words. That is why a mix is chosen
+    * {
+      box-sizing: border-box;
+    }
 
-To validate the frequency all the given ranks was compared to official mandarin testing systems vocabulary lists. Below are the results from these tests:
-"HSK Level 1: [0.0, 0.0, 4.0, 4.5, 37.2, 54.3]" means: procentual distribution of hsk 1 vocabulary for rank 1 at index 0, and rank 6 at index 5, where rank 6 is for most common words. SO in above example 54.3% of hsk 1 vocabulary is found within the words given rank 6.
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+      line-height: 1.7;
+    }
 
-=== HSK ===
-  Level 1: [0.0, 0.0, 4.0, 4.5, 37.2, 54.3]
-  Level 2: [0.0, 0.0, 1.4, 8.9, 57.9, 31.8]
-  Level 3: [0.0, 0.0, 0.5, 18.6, 72.7, 8.2]
-  Level 4: [0.0, 0.0, 1.6, 36.7, 61.3, 0.4]
-  Level 5: [0.0, 0.1, 7.0, 63.8, 28.9, 0.2]
-  Level 6: [0.0, 0.8, 43.7, 51.6, 3.9, 0.0]
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
 
-=== NEW_HSK ===
-  Level 1: [0.0, 0.0, 2.6, 14.0, 48.2, 35.1]
-  Level 2: [0.0, 0.0, 1.6, 29.7, 62.8, 5.9]
-  Level 3: [0.0, 0.0, 3.0, 50.7, 45.5, 0.8]
-  Level 4: [0.0, 0.1, 8.2, 61.7, 29.2, 0.8]
-  Level 5: [0.0, 0.3, 15.0, 67.2, 17.5, 0.0]
-  Level 6: [0.0, 0.3, 23.7, 65.7, 10.2, 0.1]
-  Level 7: [0.0, 2.4, 55.3, 39.4, 2.8, 0.0]
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 24px var(--shadow);
+    }
 
-=== TOCFL ===
-  Level 1: [0.0, 0.0, 1.5, 15.3, 51.7, 31.6]
-  Level 2: [0.0, 0.0, 1.8, 32.7, 57.7, 7.8]
-  Level 3: [0.0, 0.1, 5.6, 45.5, 44.0, 4.8]
-  Level 4: [0.0, 0.2, 16.9, 59.1, 22.8, 1.0]
-  Level 5: [0.0, 2.6, 47.5, 42.7, 7.0, 0.2]
+    h1, h2, h3 {
+      margin-top: 0;
+      color: #2a2a2a;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin-top: 40px;
+      font-size: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    p {
+      color: var(--text);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .rank-box {
+      background: #f1ede6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .rank-box strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    code {
+      background: #ece7df;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.95em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    th {
+      background: var(--table-head);
+      font-weight: 600;
+    }
+
+    .note {
+      background: #ece7df;
+      border-left: 4px solid var(--accent);
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    .formula {
+      background: #ebe6dd;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 18px;
+      font-family: "SF Mono", Consolas, monospace;
+      overflow-x: auto;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 40px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 700px) {
+      .card {
+        padding: 22px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      table {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="card">
+      <h1>Mandarin Frequency Ranking Methodology</h1>
+
+      <p class="muted">
+        This document explains how the frequency ranking system was created,
+        how ranks were assigned, and how the results were validated against
+        official Mandarin proficiency systems such as HSK and TOCFL.
+      </p>
+
+      <h2>How Frequency Ranks Were Created</h2>
+
+      <ul>
+        <li>
+          The process started using the Beijing University of Foreign Language corpus.
+        </li>
+
+        <li>
+          A frequency list was extracted from words commonly used on Weibo.
+          This was intended to bias the system slightly toward less formal,
+          modern language usage.
+        </li>
+
+        <li>
+          Each word was assigned a frequency rank while accounting for
+          test volume per category.
+        </li>
+      </ul>
+
+      <h2>Frequency Rank Mapping</h2>
+
+      <div class="rank-grid">
+        <div class="rank-box">
+          <strong>10</strong>
+          Rank 1 – 300
+        </div>
+
+        <div class="rank-box">
+          <strong>9</strong>
+          Rank 300 – 1000
+        </div>
+
+        <div class="rank-box">
+          <strong>8</strong>
+          Rank 1000 – 3000
+        </div>
+
+        <div class="rank-box">
+          <strong>7</strong>
+          Rank 3000 – 6000
+        </div>
+
+        <div class="rank-box">
+          <strong>6</strong>
+          Rank 6000 – 10000
+        </div>
+
+        <div class="rank-box">
+          <strong>5</strong>
+          Rank 10000 – 15000
+        </div>
+
+        <div class="rank-box">
+          <strong>4</strong>
+          Rank 15000 – 21000
+        </div>
+
+        <div class="rank-box">
+          <strong>3</strong>
+          Rank 21000 – 32000
+        </div>
+
+        <div class="rank-box">
+          <strong>2</strong>
+          Rank 30000 – 45000
+        </div>
+
+        <div class="rank-box">
+          <strong>1</strong>
+          Rank 45000+
+        </div>
+
+        <div class="rank-box">
+          <strong>0</strong>
+          Unidentified Words
+        </div>
+      </div>
+
+      <div class="note">
+        A rank of <code>0</code> does <strong>not</strong> necessarily mean a word is rare.
+        It only means that the study's word lists could not confidently identify it,
+        so the word was separated instead of counted.
+      </div>
+
+      <h2>LLM-Based Frequency Evaluation</h2>
+
+      <p>
+        Separately from the corpus-based system, DeepSeek V4 Flash was used
+        to evaluate word frequency on a scale from 1 to 6 using a dedicated
+        rule set designed for consistency.
+      </p>
+
+      <p>
+        The final ranking formula weighted the LLM results slightly more heavily
+        than the corpus-based rankings.
+      </p>
+
+      <h3>Why Use a Hybrid System?</h3>
+
+      <ul>
+        <li>
+          The dataset appeared to favor written language heavily.
+          Since Weibo is mostly written text, some words received very high
+          frequency rankings despite not being especially useful for spoken fluency.
+        </li>
+
+        <li>
+          The LLM showed strong consistency across hundreds of random checks.
+          However, highly literary words were sometimes rated slightly too common
+          by the model, while the dataset handled those cases better.
+        </li>
+
+        <li>
+          Because both systems had complementary strengths,
+          a hybrid approach produced the most balanced results.
+        </li>
+      </ul>
+
+      <div class="formula">
+        Final Rank = Weighted Combination of Corpus Rank + LLM Frequency Grade
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Validation Against Official Vocabulary Lists</h2>
+
+      <p>
+        To validate the quality of the rankings, the resulting frequency grades
+        were compared against official Mandarin proficiency vocabulary lists
+        including HSK, New HSK, and TOCFL.
+      </p>
+
+      <p>
+        Example:
+      </p>
+
+      <div class="note">
+        <code>[0.0, 0.0, 4.0, 4.5, 37.2, 54.3]</code>
+        means the percentage distribution of vocabulary across ranks 1–6.
+        Index 0 corresponds to rank 1, while index 5 corresponds to rank 6
+        (the most common words).
+      </div>
+
+      <h2>HSK Validation</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Level</th>
+            <th>Rank 1</th>
+            <th>Rank 2</th>
+            <th>Rank 3</th>
+            <th>Rank 4</th>
+            <th>Rank 5</th>
+            <th>Rank 6</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr><td>HSK 1</td><td>0.0</td><td>0.0</td><td>4.0</td><td>4.5</td><td>37.2</td><td>54.3</td></tr>
+          <tr><td>HSK 2</td><td>0.0</td><td>0.0</td><td>1.4</td><td>8.9</td><td>57.9</td><td>31.8</td></tr>
+          <tr><td>HSK 3</td><td>0.0</td><td>0.0</td><td>0.5</td><td>18.6</td><td>72.7</td><td>8.2</td></tr>
+          <tr><td>HSK 4</td><td>0.0</td><td>0.0</td><td>1.6</td><td>36.7</td><td>61.3</td><td>0.4</td></tr>
+          <tr><td>HSK 5</td><td>0.0</td><td>0.1</td><td>7.0</td><td>63.8</td><td>28.9</td><td>0.2</td></tr>
+          <tr><td>HSK 6</td><td>0.0</td><td>0.8</td><td>43.7</td><td>51.6</td><td>3.9</td><td>0.0</td></tr>
+        </tbody>
+      </table>
+
+      <h2>New HSK Validation</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Level</th>
+            <th>Rank 1</th>
+            <th>Rank 2</th>
+            <th>Rank 3</th>
+            <th>Rank 4</th>
+            <th>Rank 5</th>
+            <th>Rank 6</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr><td>Level 1</td><td>0.0</td><td>0.0</td><td>2.6</td><td>14.0</td><td>48.2</td><td>35.1</td></tr>
+          <tr><td>Level 2</td><td>0.0</td><td>0.0</td><td>1.6</td><td>29.7</td><td>62.8</td><td>5.9</td></tr>
+          <tr><td>Level 3</td><td>0.0</td><td>0.0</td><td>3.0</td><td>50.7</td><td>45.5</td><td>0.8</td></tr>
+          <tr><td>Level 4</td><td>0.0</td><td>0.1</td><td>8.2</td><td>61.7</td><td>29.2</td><td>0.8</td></tr>
+          <tr><td>Level 5</td><td>0.0</td><td>0.3</td><td>15.0</td><td>67.2</td><td>17.5</td><td>0.0</td></tr>
+          <tr><td>Level 6</td><td>0.0</td><td>0.3</td><td>23.7</td><td>65.7</td><td>10.2</td><td>0.1</td></tr>
+          <tr><td>Level 7</td><td>0.0</td><td>2.4</td><td>55.3</td><td>39.4</td><td>2.8</td><td>0.0</td></tr>
+        </tbody>
+      </table>
+
+      <h2>TOCFL Validation</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Level</th>
+            <th>Rank 1</th>
+            <th>Rank 2</th>
+            <th>Rank 3</th>
+            <th>Rank 4</th>
+            <th>Rank 5</th>
+            <th>Rank 6</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr><td>Level 1</td><td>0.0</td><td>0.0</td><td>1.5</td><td>15.3</td><td>51.7</td><td>31.6</td></tr>
+          <tr><td>Level 2</td><td>0.0</td><td>0.0</td><td>1.8</td><td>32.7</td><td>57.7</td><td>7.8</td></tr>
+          <tr><td>Level 3</td><td>0.0</td><td>0.1</td><td>5.6</td><td>45.5</td><td>44.0</td><td>4.8</td></tr>
+          <tr><td>Level 4</td><td>0.0</td><td>0.2</td><td>16.9</td><td>59.1</td><td>22.8</td><td>1.0</td></tr>
+          <tr><td>Level 5</td><td>0.0</td><td>2.6</td><td>47.5</td><td>42.7</td><td>7.0</td><td>0.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Mandarin Frequency Ranking Project
+    </footer>
+
+  </div>
+</body>
+</html>
