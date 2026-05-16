@@ -85,7 +85,7 @@ async def search(q: str = Query(..., min_length=1)):
             "SELECT id, simplified, traditional, hsk, new_hsk, tocfl, freq "
             "FROM words "
             "WHERE simplified ILIKE '%' || $1 || '%' OR traditional ILIKE '%' || $1 || '%' "
-            "ORDER BY freq DESC LIMIT 30",
+            "ORDER BY freq DESC LIMIT 75",
             q
         )
         return [dict(r) for r in rows]
