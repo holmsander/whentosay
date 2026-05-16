@@ -338,7 +338,7 @@
             background: transparent;
             border: 1px solid transparent;
             border-radius: 14px;
-            padding: 0.6rem 0.7rem;
+            padding: 0.3rem 0.4rem;
             transition: 0.15s;
         }
 
@@ -519,6 +519,18 @@
             flex-shrink: 0;
         }
 
+        /* Bridge element – keeps hover state when moving from icon to tooltip */
+        .help-icon::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: transparent;
+            z-index: -1;
+        }
+
         .help-icon .tooltip {
             position: absolute;
             bottom: calc(100% + 8px);
@@ -530,14 +542,16 @@
             padding: 0.5rem 0.75rem;
             font-size: 0.8rem;
             font-weight: 400;
-            white-space: nowrap;
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 300px;
             color: var(--text);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             z-index: 20;
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.2s, visibility 0.2s;
-            pointer-events: none;
+            pointer-events: auto;
         }
 
         .help-icon:hover .tooltip {
@@ -1325,14 +1339,23 @@
             } catch (e) {}
         }
 
-        // ---------------- WORD RENDER (UPDATED META & FREQ BAR) ----------------
+        // ---------------- WORD RENDER (UPDATED PRONUNCIATION LOGIC) ----------------
         function renderWordProfile(word) {
             const primary = getDisplayText(word);
             const traditionalVariants = getTraditionalVariantText(word);
             const level = getLevelDisplay(word);
             const senses = ensureArray(word.senses);
             const contexts = ensureArray(word.contexts);
-            const mainPinyin = senses.length ? getPronunciation(senses[0]) : "";
+
+            // --- NEW: collect pronunciations, show all if they differ ---
+            let mainPinyin = "";
+            if (senses.length) {
+                const pronunciations = senses
+                    .map(sense => getPronunciation(sense))
+                    .filter(p => p);                       // drop empty strings
+                const unique = [...new Set(pronunciations)]; // preserves insertion order
+                mainPinyin = unique.length ? unique.join(" / ") : "";
+            }
 
             // Check if we have any meta data at all
             const hasRegions = senses.some(s => ensureArray(s.region).length > 0);
