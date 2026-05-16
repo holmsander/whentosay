@@ -396,6 +396,7 @@
             border-radius: 14px;
             padding: 1rem 1.1rem;
             margin-bottom: 0.8rem;
+            position: relative;
         }
 
         .meta-section {
@@ -544,6 +545,13 @@
             visibility: visible;
         }
 
+        /* Meta‑card top‑right help icon */
+        .meta-help {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
+
         /* ================= CONTEXTS ================= */
         .context-block {
             margin-top: 2rem;
@@ -568,6 +576,32 @@
             margin-bottom: 0.45rem;
             font-size: 1rem;
             color: var(--text);
+        }
+
+        /* See examples button */
+        .see-examples-btn {
+            margin-top: 0.5rem;
+            padding: 0.4rem 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .see-examples-btn:hover {
+            background: var(--accent-soft);
+        }
+
+        .ctx-sentences-wrapper {
+            display: none;
+        }
+
+        .ctx-sentences-wrapper.open {
+            display: block;
         }
 
         /* ================= SENTENCES ================= */
@@ -1378,27 +1412,20 @@
                     freqHtml = '<span style="color:var(--muted);">N/A</span>';
                 }
 
-                // --- Question mark tooltips for Regions and Frequency ---
+                // --- Single question mark for the whole meta card, positioned top right ---
                 html += `
                     <div class="meta-column">
                         <div class="meta-card">
+                            <span class="help-icon meta-help">?
+                                <div class="tooltip">Regions where this word is used and its frequency rank (1 = very rare, 6 = very common).</div>
+                            </span>
                             ${usageNoteHtml}
                             <div class="meta-section">
-                                <div class="meta-title">
-                                    <span>Regions</span>
-                                    <span class="help-icon">?
-                                        <div class="tooltip">The regions where this word is commonly used.</div>
-                                    </span>
-                                </div>
+                                <div class="meta-title">Regions</div>
                                 <div class="meta-text">${regionHtml}</div>
                             </div>
                             <div class="meta-section">
-                                <div class="meta-title">
-                                    <span>Frequency</span>
-                                    <span class="help-icon">?
-                                        <div class="tooltip">Frequency rank from 1 (very rare) to 6 (very common).</div>
-                                    </span>
-                                </div>
+                                <div class="meta-title">Frequency</div>
                                 ${freqHtml}
                             </div>
                         </div>
@@ -1409,12 +1436,15 @@
 
             html += `<div class="senses-column">`;
 
+            // Sense numbering only when more than one sense
+            const showSenseNumber = senses.length > 1;
+
             senses.forEach((sense, idx) => {
                 html += `
                     <div class="sense-box">
                         <div class="sense-box-top">
                             <div class="sense-box-content">
-                                <span class="sense-index">${idx + 1}.</span>
+                                ${showSenseNumber ? `<span class="sense-index">${idx + 1}.</span>` : ''}
                                 <div class="definition">${esc(sense.definition || "")}</div>
                                 ${renderRegisterTags(sense)}
                             </div>
@@ -1435,7 +1465,12 @@
                         <div class="context-item">
                             <div class="context-name">${esc(ctx.context_title || "")}</div>
                             <div>${esc(ctx.context_description || "")}</div>
-                            <div id="ctx-sentences-${idx}"></div>
+                            <button class="see-examples-btn" onclick="toggleCtxExamples(this)">
+                                See examples ▾
+                            </button>
+                            <div class="ctx-sentences-wrapper" id="ctx-sentences-wrapper-${idx}">
+                                <div id="ctx-sentences-${idx}"></div>
+                            </div>
                         </div>
                     `;
                 });
@@ -1505,6 +1540,20 @@
         function toggleSentenceGroup(button) {
             const group = button.closest(".sentence-group");
             group.classList.toggle("open");
+        }
+
+        // ---------------- TOGGLE CONTEXT EXAMPLES ----------------
+        function toggleCtxExamples(button) {
+            const wrapper = button.nextElementSibling;
+            if (!wrapper) return;
+            const isOpen = wrapper.classList.contains('open');
+            if (isOpen) {
+                wrapper.classList.remove('open');
+                button.innerHTML = 'See examples ▾';
+            } else {
+                wrapper.classList.add('open');
+                button.innerHTML = 'Hide examples ▴';
+            }
         }
 
         // ---------------- HASH ROUTING ----------------
