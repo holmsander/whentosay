@@ -1416,18 +1416,19 @@
                 const freqValue = getFrequencyValue(word);
                 let freqHtml = '';
                 if (Number.isFinite(freqValue) && freqValue >= 1 && freqValue <= 6) {
-                    const percent = (freqValue / 6) * 100;
+                    const percent = (freqValue / 6) * 90;
                     let color;
                     if (freqValue >= 6) color = '#006400';        // dark green
                     else if (freqValue >= 5) color = '#9ACD32';   // yellowgreen
-                    else if (freqValue >= 4) color = '#FFD700';   // gold
+                    else if (freqValue >= 4) color = '#f2ff00';   // gold
                     else if (freqValue >= 3) color = '#FFA500';   // orange
-                    else if (freqValue >= 2) color = '#FF0000';   // red
-                    else color = '#8B0000';                         // dark red (black red)
+                    else if (freqValue >= 2) color = '#c91818';   // red
+                    else color = '#470000';                         // dark red (black red)
                     freqHtml = `
-                        <div class="freq-container">
-                            <div class="freq-bar-bg">
-                                <div class="freq-bar-fill" style="width:${percent}%; background:${color};"></div>
+                        <div class="freq-bar-bg" title="Frequency: ${freqValue}">
+                            <div class="freq-bar-fill"
+                                title="Frequency: ${freqValue}"
+                                style="width:${percent}%; background:${color};">
                             </div>
                         </div>
                     `;
@@ -1441,16 +1442,17 @@
                         <div class="meta-card">
                             <span class="help-icon meta-help">?
                                 <div class="tooltip">
-                                Rank descriptions: <br>
-                                Dark green — Essential Words no matter where you are <br>
-                                Green - Very useful to learn for people within the related region <br>
-                                Yellow - Relatively common, an average native will 100% know and actively use<br>
-                                Orange - Topic-Specific Vocabulary, but natives probably knows <br>
-                                Red - Field-specific or very literary <br>
-                                Dark red - Extremely Rare / archaic <br>
+                                If a word is used in eg Taiwan, frequency tells usgae within Taiwan and not global usage. Rank descriptions: <br>
+                                Level 6 - Essential Words <br>
+                                Level 5 - Very useful <br>
+                                Level 4 - Relatively common, an average native will 100% know and actively use<br>
+                                Level 3 - Topic-Specific Vocabulary, but avergae native most likely knows<br>
+                                Level 2 - Field-specific or very literary, educated native will know some but not all <br>
+                                Level 1 - Extremely Rare / archaic <br>
+                                Hover over frequency bar to see what level it is.<br>
                                 For deeper explanations on how the frequency was determined :
                                 <a href="rankexplanation">click here!</a>.<br>
-                                Regions is a pointer in the right direction not 1 0 correct and false!
+                                Regions is a pointer in the right direction not 1 0 correct and false! Ranks 
                                 </div>
                             </span>
                             ${usageNoteHtml}
