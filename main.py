@@ -39,6 +39,10 @@ app.mount("/static", StaticFiles(directory="."), name="static")
 async def serve_frontend():
     return FileResponse("index.html")
 
+@app.get("/rankexplanation")
+async def serve_frontend():
+    return FileResponse("rankexplanation.html")
+
 # -------------------------------------------------------------------
 # API endpoints
 # -------------------------------------------------------------------
