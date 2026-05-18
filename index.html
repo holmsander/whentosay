@@ -823,7 +823,7 @@
         </div>
 
         <div class="side-column">
-                        <div class="toggles">
+            <div class="toggles">
                 <!-- Theme button and its sub‑menu -->
                 <div class="toggle-group" style="position:relative;">
                     <button id="themeButton" class="theme-button">Theme</button>
@@ -856,7 +856,16 @@
                 </div>
 
                 <div class="toggle-group">
-                    <label>Pron:</label>
+                    <label>Text Size:</label>
+                    <select id="fontSizeSelect">
+                        <option value="small">Small</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="large">Large</option>
+                    </select>
+                </div>
+
+                <div class="toggle-group">
+                    <label>Pronounciation:</label>
                     <select id="pronSelect">
                         <option value="pinyin">Pinyin</option>
                         <option value="pinyin_tw">Pinyin TW</option>
@@ -898,6 +907,13 @@
         const mainLight = document.getElementById("mainLight");
         const mainDark = document.getElementById("mainDark");
         const tintGrid = document.getElementById("tintGrid");
+
+        const fontSizeSelect = document.getElementById("fontSizeSelect");
+        const FONT_SIZE_MAP = {
+            small: '12px',
+            medium: '15px',
+            large: '18px'
+        };
 
         let currentWord = null;
         let currentSentences = [];
@@ -973,6 +989,10 @@
             const savedTint = TINT_NAMES.includes(localStorage.getItem("tintPref"))
                 ? localStorage.getItem("tintPref")
                 : DEFAULT_TINT;
+            
+            const savedFontSize = localStorage.getItem("fontSizePref") || "medium";
+            fontSizeSelect.value = savedFontSize;
+            applyFontSize(savedFontSize);
 
             applyMainTheme(savedMain === 'dark' ? 'dark' : 'light');
             applyTint(savedTint);
@@ -990,6 +1010,7 @@
             localStorage.setItem("showHSK", showHSK.checked);
             localStorage.setItem("showNewHSK", showNewHSK.checked);
             localStorage.setItem("showTOCFL", showTOCFL.checked);
+            localStorage.setItem("fontSizePref", fontSizeSelect.value);
         }
 
         function applyMainTheme(theme) {
@@ -1015,6 +1036,10 @@
             document.querySelectorAll('.tint-swatch').forEach(sw => {
                 sw.classList.toggle('active', sw.dataset.tint === tintName);
             });
+        }
+
+        function applyFontSize(size) {
+            document.documentElement.style.fontSize = FONT_SIZE_MAP[size] || '16px';
         }
 
         function buildTintSwatches() {
@@ -1073,7 +1098,7 @@
             }
         });
 
-        [scriptSwitch, pronSelect, showHSK, showNewHSK, showTOCFL].forEach(el => {
+        [scriptSwitch, pronSelect, showHSK, showNewHSK, showTOCFL, fontSizeSelect].forEach(el => {
             el.addEventListener("change", () => {
                 savePrefs();
                 const query = searchBox.value.trim();
