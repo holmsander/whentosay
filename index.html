@@ -597,7 +597,7 @@
         /* See examples button */
         .see-examples-btn {
             margin-top: 0.5rem;
-            padding: 0.4rem 0.9rem;
+            padding: 0.5rem 1rem;
             border: 1px solid var(--border);
             border-radius: 8px;
             background: var(--card);
@@ -1524,7 +1524,7 @@
                             <div class="context-name">${esc(ctx.context_title || "")}</div>
                             <div>${esc(ctx.context_description || "")}</div>
                             <button class="see-examples-btn" onclick="toggleCtxExamples(this)">
-                                ${singleContext ? 'Hide examples ▴' : 'See examples ▾'}
+                                ${singleContext ? 'Examples ▴' : 'Examples ▾'}
                             </button>
                             <div class="ctx-sentences-wrapper${singleContext ? ' open' : ''}" id="ctx-sentences-wrapper-${idx}">
                                 <div id="ctx-sentences-${idx}"></div>
