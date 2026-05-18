@@ -1512,6 +1512,9 @@
             html += `</div></div>`;
 
             if (contexts.length) {
+                // Check if there's only ONE context - if so, mark it for auto-open
+                const singleContext = contexts.length === 1;
+                
                 html += `
                     <div class="context-block">
                         <div class="contexts-heading">Typical contexts</div>
@@ -1522,9 +1525,9 @@
                             <div class="context-name">${esc(ctx.context_title || "")}</div>
                             <div>${esc(ctx.context_description || "")}</div>
                             <button class="see-examples-btn" onclick="toggleCtxExamples(this)">
-                                See examples ▾
+                                ${singleContext ? 'Hide examples ▴' : 'See examples ▾'}
                             </button>
-                            <div class="ctx-sentences-wrapper" id="ctx-sentences-wrapper-${idx}">
+                            <div class="ctx-sentences-wrapper${singleContext ? ' open' : ''}" id="ctx-sentences-wrapper-${idx}">
                                 <div id="ctx-sentences-${idx}"></div>
                             </div>
                         </div>
@@ -1535,7 +1538,6 @@
 
             wordDetail.innerHTML = html;
         }
-
         // ---------------- SENTENCES (unchanged) ----------------
         function renderSentences(sentences) {
             const groupedByContext = {};

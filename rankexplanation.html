@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Fluency Rank Descriptions | Core Vocabulary Matrix</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f4f7fc 0%, #e9eef3 100%);
+      font-family: system-ui, 'Segoe UI', 'Roboto', 'Noto Sans', 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    /* main card container — centered, elegant, soft shadow */
+    .rank-preview {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      overflow: hidden;
+    }
+
+    /* header area subtle separation */
+    .preview-header {
+      text-align: center;
+      padding: 2rem 1.5rem 0.8rem 1.5rem;
+      border-bottom: 2px solid #e2e8f0;
+      background: #fefefe;
+    }
+
+    .preview-header h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: #2c3e4e;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .preview-header h1 span {
+      background: #54545410;
+      padding: 0.2rem 0.6rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 400;
+      color: #545454;
+    }
+
+    .sub {
+      color: #5b6e7c;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* ranking list container - clean spacing */
+    .rank-list {
+      padding: 1.8rem 2rem 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    /* each rank item: centered content, structured readability */
+    .rank-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      text-align: center;
+      background: #ffffff;
+      border-radius: 1.8rem;
+      padding: 0.9rem 1.2rem;
+      transition: all 0.2s;
+      border: 1px solid #eceff5;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Rank badge (number + title) */
+    .rank-badge {
+      font-weight: 700;
+      font-size: 1.15rem;
+      background: #5454540c;
+      padding: 0.2rem 1rem 0.2rem 1rem;
+      border-radius: 60px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0.35rem;
+      white-space: nowrap;
+      margin-right: 0.75rem;
+      letter-spacing: -0.2px;
+    }
+
+    .rank-number {
+      color: #545454;
+      background: #54545418;
+      padding: 0.1rem 0.45rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .rank-title {
+      color: #2d3e4f;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* description text — clean, centered, readable */
+    .rank-desc {
+      flex: 1;
+      min-width: 220px;
+      color: #2c3e3f;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-weight: 440;
+      text-align: center;
+      padding: 0 0.5rem;
+    }
+
+    /* color accent based on rank value but keeping neutral #545454 base */
+    /* we gently use #545454 tones, borders, subtle highlights */
+    .rank-item:hover {
+      border-color: #cbd5e1;
+      background: #fefefe;
+      box-shadow: 0 6px 14px rgba(84, 84, 84, 0.08);
+    }
+
+    /* bold strong elements inside descriptions use #545454 for consistency */
+    .rank-desc strong {
+      color: #545454;
+      font-weight: 600;
+    }
+
+    /* For responsive: on smaller screens, keep centered block */
+    @media (max-width: 680px) {
+      body {
+        padding: 1rem;
+      }
+      .rank-list {
+        padding: 1.2rem 1rem 2rem 1rem;
+        gap: 1rem;
+      }
+      .rank-item {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 1rem 0.9rem;
+      }
+      .rank-badge {
+        white-space: normal;
+        margin-right: 0;
+      }
+      .rank-desc {
+        width: 100%;
+        font-size: 0.92rem;
+      }
+      .preview-header h1 {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* additional subtle color touches inspired by #545454 */
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      padding: 1rem 1rem 1.5rem 1rem;
+      color: #7e8c9a;
+      border-top: 1px solid #e9edf2;
+      background: #fafcff;
+      letter-spacing: 0.3px;
+    }
+
+    footer a {
+      color: #545454;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* list style reset for any marker if used but not needed */
+    .rank-list {
+      list-style: none;
+    }
+  </style>
+</head>
+<body>
+<div class="rank-preview">
+  <div class="preview-header">
+    <h1>
+      🎯 Lexical Rank Framework 
+      <span>fluency compass</span>
+    </h1>
+    <div class="sub">Core vocabulary tiers · from absolute‑core to marginal usage</div>
+  </div>
+
+  <div class="rank-list">
+    <!-- rank 7 – Absolute-core / maximum-payoff -->
+    <div class="rank-item">
+      <div class="rank-badge">
+        <span class="rank-number">7</span>
+        <span class="rank-title">– Absolute‑core / maximum‑payoff</span>
+      </div>
+      <div class="rank-desc">
+        core structures, ultra‑general content words, basic time words, broad problem/question words.
+      </div>
+    </div>
+
+    <!-- rank 6 – Essential everyday -->
+    <div class="rank-item">
+      <div class="rank-badge">
+        <span class="rank-number">6</span>
+        <span class="rank-title">– Essential everyday</span>
+      </div>
+      <div class="rank-desc">
+        daily life, survival, family, food, home, routines, common places.
+      </div>
+    </div>
+
+    <!-- rank 5 – High‑payoff general fluency -->
+    <div class="rank-item">
+      <div class="rank-badge">
+        <span class="rank-number">5</span>
+        <span class="rank-title">– High‑payoff general fluency</span>
+      </div>
+      <div class="rank-desc">
+        broad, common vocabulary for feelings, opinions, plans, social life, etc.
+      </div>
+    </div>
+
+    <!-- rank 4 – Educated / formal / context‑triggered -->
+    <div class="rank-item">
+      <div class="rank-badge">
+        <span class="rank-number">4</span>
+        <span class="rank-title">– Educated / formal / context‑triggered</span>
+      </div>
+      <div class="rank-desc">
+        school, work, news, essays, formal discussion.
+      </div>
+    </div>
+
+    <!-- rank 3 – Common topic‑specific -->
+    <div class="rank-item">
+      <div class="rank-badge">
+        <span class="rank-number">3</span>
+        <span class="rank-title">– Common topic‑specific</span>
+      </div>
+      <div class="rank-desc">
+        domain vocabulary (science, law, finance, etc.) educated natives know.
+      </div>
+    </div>
+
+    <!-- rank 2 – Rare / specialised / literary -->
+    <div class="rank-item">
+      <div class="rank-badge">
+        <span class="rank-number">2</span>
+        <span class="rank-title">– Rare / specialised / literary</span>
+      </div>
+      <div class="rank-desc">
+        low‑payoff modern words, obscure terms, rare chengyu, mostly passive.
+      </div>
+    </div>
+
+    <!-- rank 1 – Archaic / obsolete / marginal -->
+    <div class="rank-item">
+      <div class="rank-badge">
+        <span class="rank-number">1</span>
+        <span class="rank-title">– Archaic / obsolete / marginal</span>
+      </div>
+      <div class="rank-desc">
+        essentially no modern usage outside classical/historical study.
+      </div>
+    </div>
+  </div>
+  
+  <footer>
+    ⚡ descriptive spectrum • centered data • primary reference: <span style="color:#545454; font-weight:500;">#545454</span> tones
+  </footer>
+</div>
+</body>
+</html>
