@@ -1441,15 +1441,16 @@
                 // Frequency bar (linear 1–6 scale with custom colors)
                 const freqValue = getFrequencyValue(word);
                 let freqHtml = '';
-                if (Number.isFinite(freqValue) && freqValue >= 1 && freqValue <= 6) {
-                    const percent = (freqValue / 6) * 100;
+                if (Number.isFinite(freqValue) && freqValue >= 1 && freqValue <= 7) {
+                    const percent = (freqValue / 7) * 100;
                     let color;
-                    if (freqValue >= 6) color = '#006400';        // dark green
-                    else if (freqValue >= 5) color = '#9ACD32';   // yellowgreen
-                    else if (freqValue >= 4) color = '#f2ff00';   // gold
-                    else if (freqValue >= 3) color = '#FFA500';   // orange
-                    else if (freqValue >= 2) color = '#c91818';   // red
-                    else color = '#470000';                         // dark red (black red)
+                        if (freqValue >= 7) color = '#003300';          // deepest green – Level 7
+                        else if (freqValue >= 6) color = '#008c00';     // dark green
+                        else if (freqValue >= 5) color = '#94cc21';     // yellowgreen
+                        else if (freqValue >= 4) color = '#f2ff00';     // gold
+                        else if (freqValue >= 3) color = '#FFA500';     // orange
+                        else if (freqValue >= 2) color = '#c91818';     // red
+                        else color = '#2e0000';     
                     freqHtml = `
                         <div class="freq-bar-bg" title="Frequency: ${freqValue}">
                             <div class="freq-bar-fill"
@@ -1468,16 +1469,19 @@
                         <div class="meta-card">
                             <span class="help-icon meta-help">?
                                 <div class="tooltip">
-                                If a word is used in eg Taiwan, frequency tells usgae within Taiwan and not global usage. Rank descriptions: <br>
-                                Level 6 - Essential Words <br>
-                                Level 5 - Very useful <br>
-                                Level 4 - Relatively common, an average native will 100% know and actively use<br>
-                                Level 3 - Topic-Specific Vocabulary, but avergae native should know<br>
-                                Level 2 - Field-specific or very literary, educated native will know many but definitely not all <br>
-                                Level 1 - Extremely Rare / archaic <br>
-                                Hover over frequency bar to see what level it is.<br>
-                                How frequency was determined :
-                                <a href="rankexplanation">click here!</a>.<br> 
+                                    If a word is used in e.g. Taiwan, frequency tells usage within Taiwan and not global usage.<br>
+                                    <strong>Rank descriptions:</strong><br>
+                                    <strong>7 – Absolute‑core / maximum‑payoff:</strong> core structures, ultra‑general content words,
+                                        basic time words, broad problem/question words.<br>
+                                    <strong>6 – Essential everyday:</strong> daily life, survival, family, food, home, routines, common places.<br>
+                                    <strong>5 – High‑payoff general fluency:</strong> broad, common vocabulary for feelings, opinions, plans, social life, etc.<br>
+                                    <strong>4 – Educated / formal / context‑triggered:</strong> school, work, news, essays, formal discussion.<br>
+                                    <strong>3 – Common topic‑specific:</strong> domain vocabulary (science, law, finance, etc.) educated natives know.<br>
+                                    <strong>2 – Rare / specialised / literary:</strong> low‑payoff modern words, obscure terms, rare chengyu, mostly passive.<br>
+                                    <strong>1 – Archaic / obsolete / marginal:</strong> essentially no modern usage outside classical/historical study.<br>
+                                    Hover over the frequency bar to see the exact level.<br>
+                                    How frequency was determined:
+                                    <a href="rankexplanation">click here!</a>.
                                 </div>
                             </span>
                             ${usageNoteHtml}
