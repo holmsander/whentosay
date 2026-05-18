@@ -1,0 +1,232 @@
+Chinese Word Frequency Rank Prompt
+==================================
+
+Task
+----
+Assign a single frequency rank from 1 to 7 to the given Chinese word.
+
+The scale measures how common the word is in contemporary Standard Mandarin, based on:
+1. overall frequency in modern speech and general writing,
+2. breadth of use across contexts,
+3. necessity for basic communication,
+4. how widely known and actively used it is by average native speakers.
+
+Use the highest-frequency modern everyday sense unless a specific sense is provided.
+
+Important scope rules
+---------------------
+- Judge the word in modern Standard Mandarin, not Classical Chinese.
+- Treat simplified and traditional forms as the same word.
+- Judge the word itself, not the importance of the concept in the world.
+- If a word has both common and rare senses, rank by the most common modern sense.
+- Prefer general spoken/written usage over niche literary, technical, regional, or historical usage.
+- Do not inflate a word’s rank just because all natives could recognize it passively.
+- A word can be well-known but still low-frequency if it is only used in narrow contexts.
+- If uncertain between two adjacent levels, choose the lower one unless there is strong evidence for the higher one.
+
+Core decision logic
+-------------------
+Ask these questions in order:
+
+1. Is it part of the grammatical / structural skeleton of the language?
+   If yes, usually 7.
+
+2. Is it essential for bare-bones everyday survival communication about self, needs, wants, family, basic actions, food, places, and time?
+   If yes, usually 6.
+
+3. Is it common in ordinary life and general conversation/media, even if not strictly essential?
+   If yes, usually 5.
+
+4. Is it familiar to all educated natives, but used mainly when the topic calls for it, often in more abstract, formal, or situational contexts?
+   If yes, usually 4.
+
+5. Is it clearly tied to a domain or topic, though still recognizable to an average educated native?
+   If yes, usually 3.
+
+6. Is it rare, specialized, highly literary, or mostly passive knowledge even for educated natives?
+   If yes, usually 2.
+
+7. Is it archaic, obsolete, extremely marginal, or known mainly from dictionaries, classical texts, names, or specialist study?
+   If yes, usually 1.
+
+Frequency scale
+---------------
+
+7 — Core structural / ultra-high-frequency
+Description:
+Words that form the skeleton of Mandarin. These are the most indispensable function words, pronouns, basic negatives, deictics, particles, and ultra-basic grammatical items. Removing many of them would make ordinary sentences ungrammatical or severely crippled.
+
+Typical profile:
+- function words
+- pronouns
+- basic particles
+- basic prepositions / coverbs
+- very high-frequency grammatical verbs
+- extremely common deictics and negation
+
+Diagnostic test:
+If you removed this type of word from the language, ordinary conversation would break down at the sentence-building level.
+
+Examples:
+的, 了, 在, 是, 有, 不, 没, 我, 你, 他, 这, 那, 个, 也, 都, 把, 被, 来, 去, 上, 下
+
+Notes:
+- Reserve 7 for truly foundational words.
+- Do not overuse 7 for ordinary content words just because they are common.
+
+6 — Essential everyday / survival vocabulary
+Description:
+The most necessary content words for basic daily life. With only Level 7 + 6 words, a learner could handle phrasebook-style communication about identity, immediate needs, food, location, family, possession, and simple actions.
+
+Typical profile:
+- immediate family
+- body and daily life basics
+- basic food, money, home, school, work
+- common everyday verbs and adjectives
+- extremely common nouns for ordinary life
+
+Diagnostic test:
+Would this word likely be needed within the first days or weeks of functioning in Mandarin for basic life and self-expression?
+
+Examples:
+妈妈, 爸爸, 家, 人, 水, 饭, 钱, 名字, 朋友, 学校, 工作, 今天, 明天, 吃, 喝, 睡, 看, 听, 说, 买, 走, 坐, 想, 要, 喜欢
+
+Notes:
+- Extended family usually drops to 5 unless unusually central in common speech.
+- Level 6 is not grammar skeleton; it is essential everyday content vocabulary.
+
+5 — Broad everyday general vocabulary
+Description:
+Common general-purpose words that appear regularly in ordinary life, conversation, entertainment, news, school, and online content. These are frequent and broadly useful, but not part of bare-minimum survival communication.
+
+Typical profile:
+- common everyday nouns, verbs, adjectives
+- broader family/social life
+- ordinary school/work/travel/shopping vocabulary
+- words heard regularly by average natives across weeks, not necessarily every day
+
+Diagnostic test:
+Would an average native encounter this word regularly in ordinary life, even if it is not one of the absolute basics?
+
+Examples:
+奶奶, 爷爷, 叔叔, 旅游, 医院, 公司, 新闻, 文化, 颜色, 红色, 需要, 帮助, 问题, 世界, 国家, 机会, 习惯, 季节, 健康, 比赛
+
+Notes:
+- 5 is the main “common general vocabulary” band.
+- A word can be very familiar and still be 5 rather than 6 if it is not essential to basic survival talk.
+
+4 — Common but context-triggered / educated general vocabulary
+Description:
+Words that educated natives widely know and use, but mainly when the situation or topic calls for them. These are often more abstract, formal, analytical, institutional, or discussion-oriented than Level 5.
+
+Typical profile:
+- abstract discussion words
+- news / school / workplace / formal discourse vocabulary
+- common but not everyday for all speakers
+- known by nearly all educated natives
+
+Diagnostic test:
+Do most educated natives clearly know this word, but only use it when discussing a certain type of topic or in a slightly more formal register?
+
+Examples:
+分析, 影响, 传统, 适应, 趋势, 矛盾, 证据, 政策, 资源, 责任, 现象, 观点, 效率, 结构, 调整
+
+Notes:
+- Level 4 is not rare; it is situationally active.
+- The average native knows it well, but it is not part of basic everyday chatter.
+
+3 — Common topic-specific vocabulary
+Description:
+Words that belong to recognizable domains such as science, medicine, law, politics, technology, or nature. An average educated native may recognize them, but active use depends strongly on topic exposure.
+
+Typical profile:
+- domain-tied words
+- common within a field
+- passively known by many educated natives
+- not broadly used across everyday life
+
+Diagnostic test:
+Is this word clearly linked to a topic area rather than general language, even though it is not especially obscure?
+
+Examples:
+细胞, 火山, 选票, 数据库, 骨折, 税率, 过敏, 蟾蜍, 彗星, 电压, 幼虫
+
+Notes:
+- A word can be widely taught in school but still be 3 if it is not broadly used outside that topic.
+- If the average educated native knows it but does not often say it, 3 is often right.
+
+2 — Rare / specialized / literary
+Description:
+Low-frequency words that are technical, bookish, poetic, highly formal, or otherwise uncommon in ordinary modern life. Educated natives may know some of them, but many will not know all of them confidently.
+
+Typical profile:
+- technical jargon outside general education
+- literary or poetic words
+- uncommon academic vocabulary
+- passive recognition more likely than active use
+
+Diagnostic test:
+Would many educated natives either not know this word, only vaguely know it, or almost never use it themselves?
+
+Examples:
+等腰梯形, 甘油, 蕨类植物, 羧基, 氤氲, 飘渺
+
+Notes:
+- Level 2 is still modern and usable, just uncommon.
+- Do not confuse “beautiful/literary” with archaic; many literary words are 2, not 1.
+
+1 — Archaic / obsolete / extremely marginal
+Description:
+Words that are outside normal modern usage except in classical texts, historical study, specialist philology, rare names, or dictionaries. These are extremely marginal in present-day Mandarin.
+
+Typical profile:
+- obsolete or near-obsolete words
+- classical lexicon not used in modern ordinary Mandarin
+- extremely rare graph/word forms
+- specialist-only knowledge
+
+Diagnostic test:
+Is this word essentially absent from normal modern language except as a historical curiosity or specialist item?
+
+Examples:
+兕, 爨, 龘, 黻
+
+Notes:
+- Reserve 1 for truly marginal items.
+- If a word still appears occasionally in modern literary or specialist usage, it may be 2 instead of 1.
+
+Tie-break rules
+---------------
+Use these tie-breakers for the most difficult distinctions:
+
+7 vs 6:
+- 7 = structural grammar / ultra-core closed-class words
+- 6 = essential everyday content words
+
+6 vs 5:
+- 6 = needed for basic survival communication
+- 5 = common in ordinary life but not essential for phrasebook-level functioning
+
+5 vs 4:
+- 5 = broad everyday vocabulary across ordinary life
+- 4 = familiar to all, but more topic-triggered, abstract, formal, or situational
+
+4 vs 3:
+- 4 = general educated vocabulary across many non-specialist contexts
+- 3 = clearly tied to a field or topic domain
+
+3 vs 2:
+- 3 = average educated native likely recognizes it
+- 2 = many educated natives may be unsure of it or rarely use it
+
+2 vs 1:
+- 2 = uncommon but still part of modern vocabulary
+- 1 = archaic, obsolete, or nearly absent from modern usage
+
+Special handling rules
+----------------------
+- Proper nouns: rank by how broadly and commonly they appear in general discourse. Very common country names or culturally central names can rank higher than other proper nouns.
+- Technical compounds: rank by the whole word, not by the frequency of individual characters.
+- Literary words still used in modern writing are usually 2, not 1.
+- Extremely common bound or grammatical elements can still be 7 if they function as core language structure.
+- If the word is familiar but mostly passive and rarely spoken, do not rank it too high.

@@ -92,7 +92,7 @@
 
         .toggles {
             display: flex;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             gap: 1.5rem;
             margin: 1rem 0;
@@ -818,7 +818,12 @@
                 <input type="text" id="search-box" placeholder="Search Chinese word..." autocomplete="off" />
             </header>
 
-            <div class="toggles">
+            <div id="word-detail" class="card"></div>
+
+        </div>
+
+        <div class="side-column">
+                        <div class="toggles">
                 <!-- Theme button and its sub‑menu -->
                 <div class="toggle-group" style="position:relative;">
                     <button id="themeButton" class="theme-button">Theme</button>
@@ -865,12 +870,6 @@
                     <label><input type="checkbox" id="showTOCFL"> TOCFL</label>
                 </div>
             </div>
-
-            <div id="word-detail" class="card"></div>
-
-        </div>
-
-        <div class="side-column">
             <div class="side-card">
                 <div class="side-header">Related words</div>
                 <ul id="search-results"></ul>
